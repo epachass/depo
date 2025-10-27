@@ -130,19 +130,37 @@ class BankReceivable(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     debtor_name: str  # Borçlu adı
+    account_number: Optional[str] = None  # Hesap numarası
+    invoice_number: Optional[str] = None  # Fatura numarası
     amount: float
     remaining_amount: float
+    paid_amount: float = 0  # Ödenen tutar
     due_date: str
-    status: str  # "Beklemede", "Tahsil Edildi", "Gecikmiş"
+    status: str  # "Ödenmedi", "Kısmen Ödendi", "Tamamen Ödendi", "Gecikmeli", "İtirazlı", "Yeniden Yapılandırıldı"
+    overdue_days: int = 0  # Gecikme gün sayısı
+    late_fee: float = 0  # Gecikme faizi
+    late_fee_rate: float = 0  # Gecikme faiz oranı (günlük %)
+    payment_history: List[dict] = []  # Ödeme geçmişi
+    files: List[str] = []  # Fatura, sözleşme vb. dosyalar
     notes: Optional[str] = None
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
 class BankReceivableCreate(BaseModel):
     debtor_name: str
+    account_number: Optional[str] = None
+    invoice_number: Optional[str] = None
     amount: float
     remaining_amount: float
+    paid_amount: float = 0
     due_date: str
     status: str
+    late_fee_rate: float = 0
+    notes: Optional[str] = None
+
+class PaymentRecord(BaseModel):
+    payment_date: str
+    payment_amount: float
+    payment_method: str  # "Nakit", "Banka Transferi", "Kredi Kartı", "Çek"
     notes: Optional[str] = None
 
 # Dava (Lawsuit)
