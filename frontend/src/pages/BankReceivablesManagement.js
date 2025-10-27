@@ -10,20 +10,37 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Badge } from '@/components/ui/badge';
 import { toast } from 'sonner';
-import { Plus, Pencil, Trash2, HandCoins } from 'lucide-react';
+import { Plus, Pencil, Trash2, HandCoins, Search, DollarSign, Clock, AlertTriangle, TrendingUp, FileText } from 'lucide-react';
 
 const BankReceivablesManagement = ({ onLogout }) => {
   const [receivables, setReceivables] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [paymentDialogOpen, setPaymentDialogOpen] = useState(false);
   const [editingReceivable, setEditingReceivable] = useState(null);
+  const [selectedReceivable, setSelectedReceivable] = useState(null);
+  const [summary, setSummary] = useState(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
   const [formData, setFormData] = useState({
     debtor_name: '',
+    account_number: '',
+    invoice_number: '',
     amount: '',
     remaining_amount: '',
+    paid_amount: 0,
     due_date: '',
-    status: 'Beklemede',
+    status: 'Ödenmedi',
+    late_fee_rate: 0,
+    notes: '',
+  });
+  const [paymentData, setPaymentData] = useState({
+    payment_date: new Date().toISOString().split('T')[0],
+    payment_amount: '',
+    payment_method: 'Banka Transferi',
     notes: '',
   });
 
