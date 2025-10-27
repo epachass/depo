@@ -345,20 +345,74 @@ async def delete_bank_debt(debt_id: str):
 @api_router.post("/bank-receivables", response_model=BankReceivable)
 async def create_bank_receivable(receivable: BankReceivableCreate):
     receivable_obj = BankReceivable(**receivable.model_dump())
+    
+    # Calculate overdue days and late fee
+    due_date_obj = datetime.fromisoformat(receivable_obj.due_date)
+    today = datetime.now(timezone.utc)
+    if today.date() > due_date_obj.date():
+        receivable_obj.overdue_days = (today.date() - due_date_obj.date()).days
+        if receivable_obj.late_fee_rate > 0:
+            receivable_obj.late_fee = receivable_obj.remaining_amount * (receivable_obj.late_fee_rate / 100) * receivable_obj.overdue_days
+    
     doc = receivable_obj.model_dump()
     await db.bank_receivables.insert_one(doc)
     return receivable_obj
 
 @api_router.get("/bank-receivables", response_model=List[BankReceivable])
-async def get_bank_receivables():
-    receivables = await db.bank_receivables.find({}, {"_id": 0}).to_list(10000)
+async def get_bank_receivables(
+    status: Optional[str] = None,
+    overdue: Optional[bool] = None,
+    search: Optional[str] = None
+):
+    query = {}
+    
+    if status:
+        query["status"] = status
+    
+    if search:
+        query["$or"] = [
+            {"debtor_name": {"$regex": search, "$options": "i"}},
+            {"invoice_number": {"$regex": search, "$options": "i"}},
+            {"account_number": {"$regex": search, "$options": "i"}}
+        ]
+    
+    receivables = await db.bank_receivables.find(query, {"_id": 0}).to_list(10000)
+    
+    # Update overdue status for each receivable
+    today = datetime.now(timezone.utc)
+    for rec in receivables:
+        due_date_obj = datetime.fromisoformat(rec['due_date'])
+        if today.date() > due_date_obj.date():
+            overdue_days = (today.date() - due_date_obj.date()).days
+            rec['overdue_days'] = overdue_days
+            if rec.get('late_fee_rate', 0) > 0 and rec.get('remaining_amount', 0) > 0:
+                rec['late_fee'] = rec['remaining_amount'] * (rec['late_fee_rate'] / 100) * overdue_days
+    
+    if overdue is not None:
+        receivables = [r for r in receivables if (r.get('overdue_days', 0) > 0) == overdue]
+    
     return receivables
 
 @api_router.put("/bank-receivables/{receivable_id}", response_model=BankReceivable)
 async def update_bank_receivable(receivable_id: str, receivable: BankReceivableCreate):
+    # Calculate overdue days and late fee
+    due_date_obj = datetime.fromisoformat(receivable.due_date)
+    today = datetime.now(timezone.utc)
+    overdue_days = 0
+    late_fee = 0
+    
+    if today.date() > due_date_obj.date():
+        overdue_days = (today.date() - due_date_obj.date()).days
+        if receivable.late_fee_rate > 0:
+            late_fee = receivable.remaining_amount * (receivable.late_fee_rate / 100) * overdue_days
+    
+    update_data = receivable.model_dump()
+    update_data['overdue_days'] = overdue_days
+    update_data['late_fee'] = late_fee
+    
     result = await db.bank_receivables.find_one_and_update(
         {"id": receivable_id},
-        {"$set": receivable.model_dump()},
+        {"$set": update_data},
         return_document=True
     )
     if not result:
@@ -371,6 +425,100 @@ async def delete_bank_receivable(receivable_id: str):
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Alacak bulunamadı")
     return {"message": "Alacak silindi"}
+
+@api_router.post("/bank-receivables/{receivable_id}/payment")
+async def add_payment_to_receivable(receivable_id: str, payment: PaymentRecord):
+    receivable = await db.bank_receivables.find_one({"id": receivable_id})
+    if not receivable:
+        raise HTTPException(status_code=404, detail="Alacak bulunamadı")
+    
+    # Update payment history
+    payment_history = receivable.get('payment_history', [])
+    payment_history.append(payment.model_dump())
+    
+    # Update remaining and paid amounts
+    paid_amount = receivable.get('paid_amount', 0) + payment.payment_amount
+    remaining_amount = receivable['amount'] - paid_amount
+    
+    # Update status based on payment
+    status = "Ödenmedi"
+    if remaining_amount <= 0:
+        status = "Tamamen Ödendi"
+        remaining_amount = 0
+    elif paid_amount > 0:
+        status = "Kısmen Ödendi"
+    
+    await db.bank_receivables.update_one(
+        {"id": receivable_id},
+        {"$set": {
+            "payment_history": payment_history,
+            "paid_amount": paid_amount,
+            "remaining_amount": remaining_amount,
+            "status": status
+        }}
+    )
+    
+    return {"message": "Ödeme kaydedildi", "remaining_amount": remaining_amount}
+
+@api_router.get("/bank-receivables/stats/summary")
+async def get_receivables_summary():
+    receivables = await db.bank_receivables.find({}, {"_id": 0}).to_list(10000)
+    
+    total_receivables = len(receivables)
+    total_amount = sum([r['amount'] for r in receivables])
+    total_remaining = sum([r['remaining_amount'] for r in receivables])
+    total_paid = sum([r.get('paid_amount', 0) for r in receivables])
+    
+    today = datetime.now(timezone.utc)
+    
+    # Vade durumu sınıflandırması
+    not_due = 0
+    overdue_0_30 = 0
+    overdue_31_60 = 0
+    overdue_61_90 = 0
+    overdue_90_plus = 0
+    total_overdue_amount = 0
+    
+    for rec in receivables:
+        due_date = datetime.fromisoformat(rec['due_date'])
+        if today.date() <= due_date.date():
+            not_due += rec['remaining_amount']
+        else:
+            days_overdue = (today.date() - due_date.date()).days
+            amount = rec['remaining_amount']
+            total_overdue_amount += amount
+            
+            if days_overdue <= 30:
+                overdue_0_30 += amount
+            elif days_overdue <= 60:
+                overdue_31_60 += amount
+            elif days_overdue <= 90:
+                overdue_61_90 += amount
+            else:
+                overdue_90_plus += amount
+    
+    # Durum bazlı istatistikler
+    status_counts = {}
+    for rec in receivables:
+        status = rec.get('status', 'Ödenmedi')
+        status_counts[status] = status_counts.get(status, 0) + 1
+    
+    return {
+        "total_receivables": total_receivables,
+        "total_amount": total_amount,
+        "total_remaining": total_remaining,
+        "total_paid": total_paid,
+        "collection_rate": (total_paid / total_amount * 100) if total_amount > 0 else 0,
+        "overdue_summary": {
+            "not_due": not_due,
+            "overdue_0_30": overdue_0_30,
+            "overdue_31_60": overdue_31_60,
+            "overdue_61_90": overdue_61_90,
+            "overdue_90_plus": overdue_90_plus,
+            "total_overdue": total_overdue_amount
+        },
+        "status_counts": status_counts
+    }
 
 # ==================== LAWSUIT ENDPOINTS ====================
 
