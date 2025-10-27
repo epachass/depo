@@ -46,16 +46,30 @@ const BankReceivablesManagement = ({ onLogout }) => {
 
   useEffect(() => {
     fetchReceivables();
-  }, []);
+    fetchSummary();
+  }, [statusFilter, searchTerm]);
 
   const fetchReceivables = async () => {
     try {
-      const response = await axios.get(`${API}/bank-receivables`);
+      let url = `${API}/bank-receivables?`;
+      if (statusFilter !== 'all') url += `status=${statusFilter}&`;
+      if (searchTerm) url += `search=${searchTerm}`;
+      
+      const response = await axios.get(url);
       setReceivables(response.data);
     } catch (error) {
       toast.error('Alacaklar yüklenirken hata oluştu');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const fetchSummary = async () => {
+    try {
+      const response = await axios.get(`${API}/bank-receivables/stats/summary`);
+      setSummary(response.data);
+    } catch (error) {
+      console.error('Summary fetch error:', error);
     }
   };
 
