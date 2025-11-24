@@ -7,6 +7,7 @@ import { toast } from 'sonner';
 
 import LoginPage from '@/pages/LoginPage';
 import Dashboard from '@/pages/Dashboard';
+import InvoiceManagement from '@/pages/InvoiceManagement';
 import IncomeManagement from '@/pages/IncomeManagement';
 import ExpenseManagement from '@/pages/ExpenseManagement';
 import BankAccountsManagement from '@/pages/BankAccountsManagement';
