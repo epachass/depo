@@ -88,6 +88,16 @@ function App() {
             }
           />
           <Route
+            path="/invoices"
+            element={
+              isAuthenticated ? (
+                <InvoiceManagement onLogout={handleLogout} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
             path="/incomes"
             element={
               isAuthenticated ? (
