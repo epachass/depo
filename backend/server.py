@@ -47,7 +47,84 @@ class LoginResponse(BaseModel):
     token: str
     username: str
 
-# Gelir (Income)
+# Müşteri (Customer)
+class Customer(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    tax_number: Optional[str] = None
+    tax_office: Optional[str] = None
+    address: Optional[str] = None
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class CustomerCreate(BaseModel):
+    name: str
+    tax_number: Optional[str] = None
+    tax_office: Optional[str] = None
+    address: Optional[str] = None
+    phone: Optional[str] = None
+    email: Optional[str] = None
+
+# Ürün (Product)
+class Product(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    name: str
+    category: str  # "Kanser İlaçları", "Antibiyotikler", "Sinir Sistemi", vb.
+    prescription_type: str  # "Kırmızı Reçete", "Yeşil Reçete", "Normal Reçete"
+    unit_price: float
+    unit: str = "Kutu"
+    description: Optional[str] = None
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class ProductCreate(BaseModel):
+    name: str
+    category: str
+    prescription_type: str
+    unit_price: float
+    unit: str = "Kutu"
+    description: Optional[str] = None
+
+# Fatura Kalemi (Invoice Item)
+class InvoiceItem(BaseModel):
+    product_id: str
+    product_name: str
+    quantity: float
+    unit_price: float
+    subtotal: float
+
+# Fatura (Invoice)
+class Invoice(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    invoice_number: str
+    customer_id: str
+    customer_name: str
+    invoice_date: str
+    due_date: str
+    items: List[InvoiceItem] = []
+    subtotal: float
+    vat_rate: float = 30.0  # %30 KDV
+    vat_amount: float
+    total_amount: float
+    status: str  # "Ödendi", "Beklemede", "İptal", "Gecikmiş"
+    payment_date: Optional[str] = None
+    notes: Optional[str] = None
+    # Muhasebe entegrasyonu
+    accounting_entry: dict = {}  # {"102_Bankalar": amount, "600_YurticiSatislar": amount}
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class InvoiceCreate(BaseModel):
+    customer_id: str
+    invoice_date: str
+    due_date: str
+    items: List[InvoiceItem]
+    status: str = "Beklemede"
+    notes: Optional[str] = None
+
+# Gelir (Income) - Eski sistem için uyumluluk
 class Income(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -55,6 +132,7 @@ class Income(BaseModel):
     amount: float
     category: str  # "Ödeme", "Fatura", "Diğer"
     date: str
+    invoice_id: Optional[str] = None  # Fatura ile ilişkilendirme
     notes: Optional[str] = None
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
@@ -63,6 +141,7 @@ class IncomeCreate(BaseModel):
     amount: float
     category: str
     date: str
+    invoice_id: Optional[str] = None
     notes: Optional[str] = None
 
 # Gider (Expense)
