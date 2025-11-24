@@ -291,6 +291,217 @@ async def login(request: LoginRequest):
     
     return LoginResponse(token=token, username=request.username)
 
+# ==================== CUSTOMER ENDPOINTS ====================
+
+@api_router.post("/customers", response_model=Customer)
+async def create_customer(customer: CustomerCreate):
+    customer_obj = Customer(**customer.model_dump())
+    doc = customer_obj.model_dump()
+    await db.customers.insert_one(doc)
+    return customer_obj
+
+@api_router.get("/customers", response_model=List[Customer])
+async def get_customers():
+    customers = await db.customers.find({}, {"_id": 0}).to_list(10000)
+    return customers
+
+@api_router.get("/customers/{customer_id}", response_model=Customer)
+async def get_customer(customer_id: str):
+    customer = await db.customers.find_one({"id": customer_id}, {"_id": 0})
+    if not customer:
+        raise HTTPException(status_code=404, detail="Müşteri bulunamadı")
+    return Customer(**customer)
+
+@api_router.put("/customers/{customer_id}", response_model=Customer)
+async def update_customer(customer_id: str, customer: CustomerCreate):
+    result = await db.customers.find_one_and_update(
+        {"id": customer_id},
+        {"$set": customer.model_dump()},
+        return_document=True
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail="Müşteri bulunamadı")
+    return Customer(**result)
+
+@api_router.delete("/customers/{customer_id}")
+async def delete_customer(customer_id: str):
+    result = await db.customers.delete_one({"id": customer_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Müşteri bulunamadı")
+    return {"message": "Müşteri silindi"}
+
+# ==================== PRODUCT ENDPOINTS ====================
+
+@api_router.post("/products", response_model=Product)
+async def create_product(product: ProductCreate):
+    product_obj = Product(**product.model_dump())
+    doc = product_obj.model_dump()
+    await db.products.insert_one(doc)
+    return product_obj
+
+@api_router.get("/products", response_model=List[Product])
+async def get_products(category: Optional[str] = None):
+    query = {}
+    if category:
+        query["category"] = category
+    products = await db.products.find(query, {"_id": 0}).to_list(10000)
+    return products
+
+@api_router.get("/products/{product_id}", response_model=Product)
+async def get_product(product_id: str):
+    product = await db.products.find_one({"id": product_id}, {"_id": 0})
+    if not product:
+        raise HTTPException(status_code=404, detail="Ürün bulunamadı")
+    return Product(**product)
+
+@api_router.put("/products/{product_id}", response_model=Product)
+async def update_product(product_id: str, product: ProductCreate):
+    result = await db.products.find_one_and_update(
+        {"id": product_id},
+        {"$set": product.model_dump()},
+        return_document=True
+    )
+    if not result:
+        raise HTTPException(status_code=404, detail="Ürün bulunamadı")
+    return Product(**result)
+
+@api_router.delete("/products/{product_id}")
+async def delete_product(product_id: str):
+    result = await db.products.delete_one({"id": product_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Ürün bulunamadı")
+    return {"message": "Ürün silindi"}
+
+# ==================== INVOICE ENDPOINTS ====================
+
+@api_router.post("/invoices", response_model=Invoice)
+async def create_invoice(invoice: InvoiceCreate):
+    # Get customer info
+    customer = await db.customers.find_one({"id": invoice.customer_id}, {"_id": 0})
+    if not customer:
+        raise HTTPException(status_code=404, detail="Müşteri bulunamadı")
+    
+    # Generate invoice number
+    year = datetime.now().year
+    count = await db.invoices.count_documents({"invoice_number": {"$regex": f"^FTR-{year}-"}})
+    invoice_number = f"FTR-{year}-{(count + 1):04d}"
+    
+    # Calculate totals
+    subtotal = sum(item.subtotal for item in invoice.items)
+    vat_amount = subtotal * 0.30  # %30 KDV
+    total_amount = subtotal + vat_amount
+    
+    # Create accounting entry
+    accounting_entry = {
+        "102_Bankalar_Borc": total_amount,
+        "600_YurticiSatislar_Alacak": total_amount,
+        "date": invoice.invoice_date
+    }
+    
+    invoice_obj = Invoice(
+        **invoice.model_dump(),
+        invoice_number=invoice_number,
+        customer_name=customer['name'],
+        subtotal=subtotal,
+        vat_amount=vat_amount,
+        total_amount=total_amount,
+        accounting_entry=accounting_entry
+    )
+    
+    doc = invoice_obj.model_dump()
+    await db.invoices.insert_one(doc)
+    
+    # Create income record if paid
+    if invoice.status == "Ödendi":
+        income_data = {
+            "description": f"{invoice_number} - {customer['name']} İlaç Satışı",
+            "amount": total_amount,
+            "category": "Fatura",
+            "date": invoice.invoice_date,
+            "invoice_id": invoice_obj.id,
+            "notes": f"Fatura: {invoice_number}"
+        }
+        income_obj = Income(**income_data)
+        await db.incomes.insert_one(income_obj.model_dump())
+    
+    return invoice_obj
+
+@api_router.get("/invoices", response_model=List[Invoice])
+async def get_invoices(status: Optional[str] = None, customer_id: Optional[str] = None):
+    query = {}
+    if status:
+        query["status"] = status
+    if customer_id:
+        query["customer_id"] = customer_id
+    invoices = await db.invoices.find(query, {"_id": 0}).to_list(10000)
+    return invoices
+
+@api_router.get("/invoices/{invoice_id}", response_model=Invoice)
+async def get_invoice(invoice_id: str):
+    invoice = await db.invoices.find_one({"id": invoice_id}, {"_id": 0})
+    if not invoice:
+        raise HTTPException(status_code=404, detail="Fatura bulunamadı")
+    return Invoice(**invoice)
+
+@api_router.put("/invoices/{invoice_id}/status")
+async def update_invoice_status(invoice_id: str, status: str, payment_date: Optional[str] = None):
+    update_data = {"status": status}
+    if payment_date:
+        update_data["payment_date"] = payment_date
+    
+    invoice = await db.invoices.find_one({"id": invoice_id})
+    if not invoice:
+        raise HTTPException(status_code=404, detail="Fatura bulunamadı")
+    
+    # If marking as paid, create income record
+    if status == "Ödendi" and invoice['status'] != "Ödendi":
+        income_data = {
+            "description": f"{invoice['invoice_number']} - {invoice['customer_name']} İlaç Satışı",
+            "amount": invoice['total_amount'],
+            "category": "Fatura",
+            "date": payment_date or datetime.now(timezone.utc).isoformat().split('T')[0],
+            "invoice_id": invoice_id,
+            "notes": f"Fatura: {invoice['invoice_number']}"
+        }
+        income_obj = Income(**income_data)
+        await db.incomes.insert_one(income_obj.model_dump())
+    
+    result = await db.invoices.find_one_and_update(
+        {"id": invoice_id},
+        {"$set": update_data},
+        return_document=True
+    )
+    return Invoice(**result)
+
+@api_router.delete("/invoices/{invoice_id}")
+async def delete_invoice(invoice_id: str):
+    result = await db.invoices.delete_one({"id": invoice_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Fatura bulunamadı")
+    return {"message": "Fatura silindi"}
+
+@api_router.get("/invoices/{invoice_id}/print")
+async def print_invoice(invoice_id: str):
+    invoice = await db.invoices.find_one({"id": invoice_id}, {"_id": 0})
+    if not invoice:
+        raise HTTPException(status_code=404, detail="Fatura bulunamadı")
+    
+    customer = await db.customers.find_one({"id": invoice['customer_id']}, {"_id": 0})
+    
+    # Return formatted invoice data for printing
+    return {
+        "company": {
+            "name": "E.P.A Lojistik ve İlaç Taşıma",
+            "address": "Atatürk Bulvarı No:123 Çankaya/Ankara",
+            "tax_office": "Çankaya Vergi Dairesi",
+            "tax_number": "1234567890",
+            "phone": "+90 312 123 45 67",
+            "email": "info@epalojistik.com"
+        },
+        "invoice": invoice,
+        "customer": customer
+    }
+
 # ==================== INCOME ENDPOINTS ====================
 
 @api_router.post("/incomes", response_model=Income)
