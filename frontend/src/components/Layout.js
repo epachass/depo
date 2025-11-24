@@ -26,6 +26,7 @@ const Layout = ({ children, onLogout }) => {
 
   const menuItems = [
     { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', testId: 'menu-dashboard' },
+    { path: '/invoices', icon: FileText, label: 'Faturalar', testId: 'menu-invoices' },
     { path: '/incomes', icon: TrendingUp, label: 'Gelirler', testId: 'menu-incomes' },
     { path: '/expenses', icon: TrendingDown, label: 'Giderler', testId: 'menu-expenses' },
     { path: '/bank-accounts', icon: Building2, label: 'Banka Hesapları', testId: 'menu-bank-accounts' },
