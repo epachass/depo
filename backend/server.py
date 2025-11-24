@@ -871,6 +871,167 @@ async def upload_file(file: UploadFile = File(...), lawsuit_id: str = Form(...))
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+# ==================== SEED DATA ENDPOINT ====================
+
+@api_router.post("/seed/initial-data")
+async def seed_initial_data():
+    """Başlangıç verileri ekle: Müşteriler, Ürünler"""
+    
+    # Müşteri verilerini kontrol et
+    existing_customers = await db.customers.count_documents({})
+    if existing_customers == 0:
+        customers = [
+            {"name": "Kafi Eczanesi", "tax_number": "1234567890", "tax_office": "Ankara VD", "address": "Kızılay, Ankara", "phone": "+90 312 111 11 11"},
+            {"name": "Mehmet Ali İlaç Deposu", "tax_number": "2345678901", "tax_office": "İstanbul VD", "address": "Beşiktaş, İstanbul", "phone": "+90 212 222 22 22"},
+            {"name": "Serhat Sağlık Hizmetleri", "tax_number": "3456789012", "tax_office": "İzmir VD", "address": "Karşıyaka, İzmir", "phone": "+90 232 333 33 33"},
+            {"name": "Kemal Medikal", "tax_number": "4567890123", "tax_office": "Bursa VD", "address": "Osmangazi, Bursa", "phone": "+90 224 444 44 44"},
+            {"name": "Uğur Farma A.Ş.", "tax_number": "5678901234", "tax_office": "Antalya VD", "address": "Muratpaşa, Antalya", "phone": "+90 242 555 55 55"},
+            {"name": "Sadık Hastane Eczanesi", "tax_number": "6789012345", "tax_office": "Gaziantep VD", "address": "Şehitkamil, Gaziantep", "phone": "+90 342 666 66 66"},
+            {"name": "Ahmet İlaç Dağıtım", "tax_number": "7890123456", "tax_office": "Konya VD", "address": "Selçuklu, Konya", "phone": "+90 332 777 77 77"},
+            {"name": "Yılmaz Sağlık Grubu", "tax_number": "8901234567", "tax_office": "Adana VD", "address": "Seyhan, Adana", "phone": "+90 322 888 88 88"}
+        ]
+        
+        for customer_data in customers:
+            customer_obj = Customer(**customer_data)
+            await db.customers.insert_one(customer_obj.model_dump())
+    
+    # Ürün verilerini kontrol et
+    existing_products = await db.products.count_documents({})
+    if existing_products == 0:
+        products = [
+            # Kanser İlaçları - Kırmızı Reçete
+            {"name": "Herceptin 440mg", "category": "Kanser İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 8500.00, "description": "Trastuzumab - Meme kanseri tedavisi"},
+            {"name": "MabThera 500mg", "category": "Kanser İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 6200.00, "description": "Rituximab - Lenfoma tedavisi"},
+            {"name": "Avastin 400mg", "category": "Kanser İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 5800.00, "description": "Bevacizumab - Kolorektal kanser"},
+            {"name": "Opdivo 100mg", "category": "Kanser İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 12000.00, "description": "Nivolumab - İmmünoterapi"},
+            {"name": "Keytruda 100mg", "category": "Kanser İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 15000.00, "description": "Pembrolizumab - Akciğer kanseri"},
+            {"name": "Tagrisso 80mg", "category": "Kanser İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 18000.00, "description": "Osimertinib - EGFR mutant akciğer kanseri"},
+            {"name": "Erbitux 100mg", "category": "Kanser İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 4500.00, "description": "Cetuximab - Kolon kanseri"},
+            {"name": "Tecentriq 1200mg", "category": "Kanser İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 13500.00, "description": "Atezolizumab - İmmünoterapi"},
+            {"name": "Yervoy 50mg", "category": "Kanser İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 16000.00, "description": "Ipilimumab - Melanom tedavisi"},
+            {"name": "Lynparza 150mg", "category": "Kanser İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 14000.00, "description": "Olaparib - Over kanseri"},
+            {"name": "Zejula 100mg", "category": "Kanser İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 13000.00, "description": "Niraparib - Over kanseri idame tedavisi"},
+            {"name": "Enhertu 100mg", "category": "Kanser İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 19000.00, "description": "Trastuzumab deruxtecan - HER2+ meme kanseri"},
+            
+            # Kemoterapi İlaçları - Kırmızı Reçete
+            {"name": "Taxol 100mg", "category": "Kemoterapi İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 850.00, "description": "Paclitaxel - Kemoterapi"},
+            {"name": "Gemzar 1000mg", "category": "Kemoterapi İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 420.00, "description": "Gemcitabine - Pankreas kanseri"},
+            {"name": "Carboplatin 450mg", "category": "Kemoterapi İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 180.00, "description": "Carboplatin - Over kanseri kemoterapi"},
+            {"name": "Cisplatin 50mg", "category": "Kemoterapi İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 95.00, "description": "Cisplatin - Testis kanseri"},
+            {"name": "Doxorubicin 50mg", "category": "Kemoterapi İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 320.00, "description": "Doxorubicin - Meme kanseri kemoterapi"},
+            {"name": "Cyclophosphamide 1g", "category": "Kemoterapi İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 145.00, "description": "Cyclophosphamide - Lenfoma tedavisi"},
+            {"name": "Vincristine 1mg", "category": "Kemoterapi İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 78.00, "description": "Vincristine - Lösemi tedavisi"},
+            {"name": "Methotrexate 50mg", "category": "Kemoterapi İlaçları", "prescription_type": "Kırmızı Reçete", "unit_price": 65.00, "description": "Methotrexate - Kemoterapötik ajan"},
+            
+            # Sinir Sistemi İlaçları - Yeşil Reçete
+            {"name": "Xanax 1mg", "category": "Sinir Sistemi İlaçları", "prescription_type": "Yeşil Reçete", "unit_price": 45.00, "description": "Alprazolam - Anksiyete tedavisi"},
+            {"name": "Diazepam 10mg", "category": "Sinir Sistemi İlaçları", "prescription_type": "Yeşil Reçete", "unit_price": 28.00, "description": "Diazepam - Kas gevşetici"},
+            {"name": "Valium 5mg", "category": "Sinir Sistemi İlaçları", "prescription_type": "Yeşil Reçete", "unit_price": 32.00, "description": "Diazepam - Anksiyolitik"},
+            {"name": "Lexomil 6mg", "category": "Sinir Sistemi İlaçları", "prescription_type": "Yeşil Reçete", "unit_price": 38.00, "description": "Bromazepam - Anksiyete bozukluğu"},
+            {"name": "Tavor 2.5mg", "category": "Sinir Sistemi İlaçları", "prescription_type": "Yeşil Reçete", "unit_price": 52.00, "description": "Lorazepam - Anksiyete tedavisi"},
+            {"name": "Stilnox 10mg", "category": "Sinir Sistemi İlaçları", "prescription_type": "Yeşil Reçete", "unit_price": 48.00, "description": "Zolpidem - Uyku bozukluğu"},
+            {"name": "Zopiklon 7.5mg", "category": "Sinir Sistemi İlaçları", "prescription_type": "Yeşil Reçete", "unit_price": 35.00, "description": "Zopiclone - Uykusuzluk tedavisi"},
+            {"name": "Klobazam 10mg", "category": "Sinir Sistemi İlaçları", "prescription_type": "Yeşil Reçete", "unit_price": 42.00, "description": "Clobazam - Epilepsi tedavisi"},
+            {"name": "Tramadol 100mg", "category": "Sinir Sistemi İlaçları", "prescription_type": "Yeşil Reçete", "unit_price": 56.00, "description": "Tramadol - Orta-şiddetli ağrı kesici"},
+            {"name": "Lyrica 150mg", "category": "Sinir Sistemi İlaçları", "prescription_type": "Yeşil Reçete", "unit_price": 125.00, "description": "Pregabalin - Nöropatik ağrı"},
+            {"name": "Neurontin 300mg", "category": "Sinir Sistemi İlaçları", "prescription_type": "Yeşil Reçete", "unit_price": 98.00, "description": "Gabapentin - Epilepsi ve ağrı"},
+            {"name": "Rivotril 2mg", "category": "Sinir Sistemi İlaçları", "prescription_type": "Yeşil Reçete", "unit_price": 45.00, "description": "Clonazepam - Epilepsi tedavisi"},
+            
+            # Antibiyotikler - Normal Reçete
+            {"name": "Augmentin 1000mg", "category": "Antibiyotikler", "prescription_type": "Normal Reçete", "unit_price": 85.00, "description": "Amoksisilin-klavulanik asit"},
+            {"name": "Zinnat 500mg", "category": "Antibiyotikler", "prescription_type": "Normal Reçete", "unit_price": 72.00, "description": "Cefuroxime axetil - Sefalosporin"},
+            {"name": "Klacid 500mg", "category": "Antibiyotikler", "prescription_type": "Normal Reçete", "unit_price": 95.00, "description": "Clarithromycin - Makrolid antibiyotik"},
+            {"name": "Zithromax 500mg", "category": "Antibiyotikler", "prescription_type": "Normal Reçete", "unit_price": 68.00, "description": "Azithromycin - Solunum yolu enfeksiyonu"},
+            {"name": "Ciprofloxacin 500mg", "category": "Antibiyotikler", "prescription_type": "Normal Reçete", "unit_price": 42.00, "description": "Ciprofloxacin - Kinolon antibiyotik"},
+            {"name": "Flagyl 500mg", "category": "Antibiyotikler", "prescription_type": "Normal Reçete", "unit_price": 38.00, "description": "Metronidazole - Anaerobik enfeksiyon"},
+            {"name": "Keflex 500mg", "category": "Antibiyotikler", "prescription_type": "Normal Reçete", "unit_price": 55.00, "description": "Cephalexin - Sefalosporin"},
+            {"name": "Bactrim DS", "category": "Antibiyotikler", "prescription_type": "Normal Reçete", "unit_price": 32.00, "description": "Trimethoprim-sulfamethoxazole"},
+            {"name": "Doxycycline 100mg", "category": "Antibiyotikler", "prescription_type": "Normal Reçete", "unit_price": 28.00, "description": "Doxycycline - Tetrasiklin antibiyotik"},
+            {"name": "Amoxil 500mg", "category": "Antibiyotikler", "prescription_type": "Normal Reçete", "unit_price": 35.00, "description": "Amoxicillin - Penisilin antibiyotik"},
+            {"name": "Ceftriaxone 1g", "category": "Antibiyotikler", "prescription_type": "Normal Reçete", "unit_price": 125.00, "description": "Ceftriaxone - IV/IM antibiyotik"},
+            {"name": "Meropenem 1g", "category": "Antibiyotikler", "prescription_type": "Normal Reçete", "unit_price": 285.00, "description": "Meropenem - Karbapenem antibiyotik"},
+            {"name": "Vancomycin 500mg", "category": "Antibiyotikler", "prescription_type": "Normal Reçete", "unit_price": 195.00, "description": "Vancomycin - MRSA tedavisi"},
+            {"name": "Linezolid 600mg", "category": "Antibiyotikler", "prescription_type": "Normal Reçete", "unit_price": 420.00, "description": "Linezolid - Gram pozitif bakteriler"},
+            
+            # Psikiyatrik İlaçlar - Kırmızı/Yeşil Reçete
+            {"name": "Prozac 20mg", "category": "Psikiyatrik İlaçlar", "prescription_type": "Kırmızı Reçete", "unit_price": 65.00, "description": "Fluoxetine - Antidepresan"},
+            {"name": "Zoloft 50mg", "category": "Psikiyatrik İlaçlar", "prescription_type": "Kırmızı Reçete", "unit_price": 72.00, "description": "Sertraline - Depresyon tedavisi"},
+            {"name": "Cipralex 10mg", "category": "Psikiyatrik İlaçlar", "prescription_type": "Kırmızı Reçete", "unit_price": 85.00, "description": "Escitalopram - SSRI antidepresan"},
+            {"name": "Risperdal 2mg", "category": "Psikiyatrik İlaçlar", "prescription_type": "Kırmızı Reçete", "unit_price": 125.00, "description": "Risperidone - Antipsikotik"},
+            {"name": "Zyprexa 10mg", "category": "Psikiyatrik İlaçlar", "prescription_type": "Kırmızı Reçete", "unit_price": 185.00, "description": "Olanzapine - Şizofreni tedavisi"},
+            {"name": "Seroquel 200mg", "category": "Psikiyatrik İlaçlar", "prescription_type": "Kırmızı Reçete", "unit_price": 145.00, "description": "Quetiapine - Bipolar bozukluk"},
+            {"name": "Abilify 10mg", "category": "Psikiyatrik İlaçlar", "prescription_type": "Kırmızı Reçete", "unit_price": 165.00, "description": "Aripiprazole - Antipsikotik"},
+            {"name": "Lamictal 100mg", "category": "Psikiyatrik İlaçlar", "prescription_type": "Kırmızı Reçete", "unit_price": 95.00, "description": "Lamotrigine - Bipolar bozukluk"},
+            
+            # Kardiyovasküler İlaçlar - Normal Reçete
+            {"name": "Coraspin 100mg", "category": "Kardiyovasküler İlaçlar", "prescription_type": "Normal Reçete", "unit_price": 18.00, "description": "Aspirin - Kan sulandırıcı"},
+            {"name": "Plavix 75mg", "category": "Kardiyovasküler İlaçlar", "prescription_type": "Normal Reçete", "unit_price": 125.00, "description": "Clopidogrel - Antiplatelet"},
+            {"name": "Lipitor 20mg", "category": "Kardiyovasküler İlaçlar", "prescription_type": "Normal Reçete", "unit_price": 85.00, "description": "Atorvastatin - Kolesterol düşürücü"},
+            {"name": "Crestor 10mg", "category": "Kardiyovasküler İlaçlar", "prescription_type": "Normal Reçete", "unit_price": 95.00, "description": "Rosuvastatin - Statin"},
+            {"name": "Norvasc 10mg", "category": "Kardiyovasküler İlaçlar", "prescription_type": "Normal Reçete", "unit_price": 42.00, "description": "Amlodipine - Kalsiyum kanal blokeri"},
+            {"name": "Concor 5mg", "category": "Kardiyovasküler İlaçlar", "prescription_type": "Normal Reçete", "unit_price": 55.00, "description": "Bisoprolol - Beta bloker"},
+            {"name": "Diovan 160mg", "category": "Kardiyovasküler İlaçlar", "prescription_type": "Normal Reçete", "unit_price": 75.00, "description": "Valsartan - ARB"},
+            {"name": "Lasix 40mg", "category": "Kardiyovasküler İlaçlar", "prescription_type": "Normal Reçete", "unit_price": 25.00, "description": "Furosemide - Diüretik"},
+            
+            # Diyabet İlaçları - Normal Reçete
+            {"name": "Glucophage 1000mg", "category": "Diyabet İlaçları", "prescription_type": "Normal Reçete", "unit_price": 45.00, "description": "Metformin - Tip 2 diyabet"},
+            {"name": "Januvia 100mg", "category": "Diyabet İlaçları", "prescription_type": "Normal Reçete", "unit_price": 185.00, "description": "Sitagliptin - DPP-4 inhibitörü"},
+            {"name": "Galvus Met 50/1000mg", "category": "Diyabet İlaçları", "prescription_type": "Normal Reçete", "unit_price": 165.00, "description": "Vildagliptin-Metformin kombinasyon"},
+            {"name": "Jardiance 10mg", "category": "Diyabet İlaçları", "prescription_type": "Normal Reçete", "unit_price": 225.00, "description": "Empagliflozin - SGLT2 inhibitörü"},
+            {"name": "Trulicity 1.5mg", "category": "Diyabet İlaçları", "prescription_type": "Normal Reçete", "unit_price": 385.00, "description": "Dulaglutide - GLP-1 agonisti"},
+            {"name": "Lantus Solostar", "category": "Diyabet İlaçları", "prescription_type": "Normal Reçete", "unit_price": 145.00, "description": "Insulin glargine - Bazal insülin"},
+            {"name": "Novorapid FlexPen", "category": "Diyabet İlaçları", "prescription_type": "Normal Reçete", "unit_price": 125.00, "description": "Insulin aspart - Hızlı etkili insülin"},
+            
+            # Solunum Sistemi İlaçları - Normal Reçete
+            {"name": "Ventolin İnhaler", "category": "Solunum Sistemi İlaçları", "prescription_type": "Normal Reçete", "unit_price": 55.00, "description": "Salbutamol - Astım tedavisi"},
+            {"name": "Seretide Diskus 500", "category": "Solunum Sistemi İlaçları", "prescription_type": "Normal Reçete", "unit_price": 185.00, "description": "Salmeterol-Fluticasone - Astım"},
+            {"name": "Symbicort Turbuhaler", "category": "Solunum Sistemi İlaçları", "prescription_type": "Normal Reçete", "unit_price": 165.00, "description": "Budesonide-Formoterol - KOAH"},
+            {"name": "Spiriva Respimat", "category": "Solunum Sistemi İlaçları", "prescription_type": "Normal Reçete", "unit_price": 225.00, "description": "Tiotropium - KOAH tedavisi"},
+            {"name": "Montelukast 10mg", "category": "Solunum Sistemi İlaçları", "prescription_type": "Normal Reçete", "unit_price": 65.00, "description": "Montelukast - Lökotrien antagonisti"},
+            
+            # Gastrointestinal İlaçlar - Normal Reçete
+            {"name": "Nexium 40mg", "category": "Gastrointestinal İlaçlar", "prescription_type": "Normal Reçete", "unit_price": 85.00, "description": "Esomeprazole - Proton pompa inhibitörü"},
+            {"name": "Controloc 40mg", "category": "Gastrointestinal İlaçlar", "prescription_type": "Normal Reçete", "unit_price": 68.00, "description": "Pantoprazole - PPI"},
+            {"name": "Motilium 10mg", "category": "Gastrointestinal İlaçlar", "prescription_type": "Normal Reçete", "unit_price": 32.00, "description": "Domperidone - Bulantı önleyici"},
+            {"name": "Loperamide 2mg", "category": "Gastrointestinal İlaçlar", "prescription_type": "Normal Reçete", "unit_price": 18.00, "description": "Loperamide - Diyare tedavisi"},
+            {"name": "Duphalac Şurup", "category": "Gastrointestinal İlaçlar", "prescription_type": "Normal Reçete", "unit_price": 45.00, "description": "Lactulose - Kabızlık tedavisi"},
+            
+            # Analjezikler - Normal/Yeşil Reçete
+            {"name": "Parol 500mg", "category": "Analjezikler", "prescription_type": "Normal Reçete", "unit_price": 12.00, "description": "Paracetamol - Ağrı kesici"},
+            {"name": "Voltaren 75mg", "category": "Analjezikler", "prescription_type": "Normal Reçete", "unit_price": 35.00, "description": "Diclofenac - NSAID"},
+            {"name": "Cataflam 50mg", "category": "Analjezikler", "prescription_type": "Normal Reçete", "unit_price": 28.00, "description": "Diclofenac potassium - Antienflamatuar"},
+            {"name": "Naprosyn 500mg", "category": "Analjezikler", "prescription_type": "Normal Reçete", "unit_price": 42.00, "description": "Naproxen - NSAID"},
+            {"name": "Majezik 100mg", "category": "Analjezikler", "prescription_type": "Normal Reçete", "unit_price": 38.00, "description": "Dexketoprofen - Ağrı kesici"},
+            {"name": "Morphine 10mg", "category": "Analjezikler", "prescription_type": "Kırmızı Reçete", "unit_price": 85.00, "description": "Morphine sulfate - Opioid analjezik"},
+            {"name": "Fentanyl Patch 50mcg", "category": "Analjezikler", "prescription_type": "Kırmızı Reçete", "unit_price": 185.00, "description": "Fentanyl - Güçlü opioid"},
+            
+            # Vitamin ve Mineraller - Normal Reçete
+            {"name": "Vitamin D3 1000 IU", "category": "Vitamin ve Mineraller", "prescription_type": "Normal Reçete", "unit_price": 25.00, "description": "Cholecalciferol - Vitamin D takviyesi"},
+            {"name": "Calcium 600mg + D3", "category": "Vitamin ve Mineraller", "prescription_type": "Normal Reçete", "unit_price": 35.00, "description": "Kalsiyum-Vitamin D kombinasyonu"},
+            {"name": "Demir 80mg", "category": "Vitamin ve Mineraller", "prescription_type": "Normal Reçete", "unit_price": 22.00, "description": "Ferrous sulfate - Anemi tedavisi"},
+            {"name": "B12 1000mcg", "category": "Vitamin ve Mineraller", "prescription_type": "Normal Reçete", "unit_price": 38.00, "description": "Cyanocobalamin - B12 vitamini"},
+            {"name": "Omega-3 1000mg", "category": "Vitamin ve Mineraller", "prescription_type": "Normal Reçete", "unit_price": 65.00, "description": "Balık yağı - Omega-3 takviyesi"},
+            
+            # Hormon İlaçları - Normal/Kırmızı Reçete
+            {"name": "Euthyrox 100mcg", "category": "Hormon İlaçları", "prescription_type": "Normal Reçete", "unit_price": 28.00, "description": "Levothyroxine - Tiroid hormonu"},
+            {"name": "Prednol 5mg", "category": "Hormon İlaçları", "prescription_type": "Normal Reçete", "unit_price": 18.00, "description": "Prednisolone - Kortikosteroid"},
+            {"name": "Medrol 16mg", "category": "Hormon İlaçları", "prescription_type": "Normal Reçete", "unit_price": 45.00, "description": "Methylprednisolone - Steroid"},
+            {"name": "Yasmin", "category": "Hormon İlaçları", "prescription_type": "Normal Reçete", "unit_price": 55.00, "description": "Drospirenone-Ethinyl estradiol - Doğum kontrolü"}
+        ]
+        
+        for product_data in products:
+            product_obj = Product(**product_data)
+            await db.products.insert_one(product_obj.model_dump())
+    
+    customer_count = await db.customers.count_documents({})
+    product_count = await db.products.count_documents({})
+    
+    return {
+        "message": "Başlangıç verileri başarıyla yüklendi",
+        "customers_added": customer_count,
+        "products_added": product_count
+    }
+
 # ==================== STATISTICS ====================
 
 @api_router.get("/statistics")
