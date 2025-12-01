@@ -108,110 +108,171 @@ const PaymentPlanView = () => {
             <div className="p-12">{/* Rest of content */}
 
             {/* Company Info */}
-            <div className="mb-8 bg-orange-50 p-6 rounded-lg">
-              <h2 className="text-xl font-bold text-orange-900 mb-3">ŞİRKET BİLGİLERİ</h2>
+            <div className="mb-8 bg-red-50 p-6 rounded-lg border-2 border-red-200">
+              <h2 className="text-xl font-bold text-red-900 mb-3">ALACAKLI ŞİRKET BİLGİLERİ</h2>
               <div className="space-y-1 text-gray-700">
                 <p className="font-bold text-lg">{paymentPlan.company.name}</p>
                 <p>{paymentPlan.company.address}</p>
                 <p>Vergi Dairesi: {paymentPlan.company.tax_office}</p>
                 <p>Vergi No: {paymentPlan.company.tax_number}</p>
-                <p>Yetkili: {paymentPlan.company.representative}</p>
+                <p className="font-semibold text-red-700 mt-2">Yetkili: {paymentPlan.company.representative}</p>
               </div>
             </div>
 
             {/* Agreement Summary */}
-            <div className="mb-8 bg-green-50 p-6 rounded-lg border-2 border-green-600">
-              <h2 className="text-xl font-bold text-green-900 mb-4">ANLAŞMA ÖZETİ</h2>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <p className="text-gray-600 text-sm">Toplam Alacak Tutarı</p>
-                  <p className="text-3xl font-bold text-green-700">{formatCurrency(paymentPlan.agreement.total_amount)}</p>
-                </div>
-                <div>
-                  <p className="text-gray-600 text-sm">Taksit Sayısı</p>
-                  <p className="text-3xl font-bold text-green-700">{paymentPlan.agreement.installment_count} Taksit</p>
+            <div className="mb-8 bg-gradient-to-br from-green-50 to-green-100 p-6 rounded-lg border-3 border-green-600 shadow-lg">
+              <h2 className="text-2xl font-bold text-green-900 mb-4 text-center">ALACAK VE TAKSİT ÖZETİ</h2>
+              <div className="bg-white p-4 rounded-lg mb-4">
+                <div className="grid grid-cols-2 gap-4 text-center">
+                  <div className="border-r border-gray-300">
+                    <p className="text-gray-600 text-sm mb-1">Blokeli Hesap Bakiyesi</p>
+                    <p className="text-2xl font-bold text-blue-700">{formatCurrency(paymentPlan.agreement.blocked_account_amount)}</p>
+                  </div>
+                  <div>
+                    <p className="text-gray-600 text-sm mb-1">Tahakkuk Eden Faiz</p>
+                    <p className="text-2xl font-bold text-orange-700">{formatCurrency(paymentPlan.agreement.accrued_interest)}</p>
+                  </div>
                 </div>
               </div>
-              <div className="mt-4 pt-4 border-t border-green-300">
-                <p className="text-gray-600 text-sm">Her Bir Taksit Tutarı</p>
-                <p className="text-2xl font-bold text-green-700">{formatCurrency(paymentPlan.agreement.installment_amount)}</p>
+              <div className="bg-green-700 text-white p-4 rounded-lg text-center">
+                <p className="text-sm mb-1">TOPLAM ALACAK TUTARI</p>
+                <p className="text-4xl font-bold">{formatCurrency(paymentPlan.agreement.total_amount)}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-4 mt-4">
+                <div className="bg-white p-3 rounded text-center">
+                  <p className="text-gray-600 text-xs">Taksit Sayısı</p>
+                  <p className="text-2xl font-bold text-green-700">{paymentPlan.agreement.installment_count}</p>
+                </div>
+                <div className="bg-white p-3 rounded text-center">
+                  <p className="text-gray-600 text-xs">Her Taksit</p>
+                  <p className="text-2xl font-bold text-green-700">{formatCurrency(paymentPlan.agreement.installment_amount)}</p>
+                </div>
               </div>
             </div>
 
             {/* Installment Schedule */}
             <div className="mb-8">
-              <h2 className="text-xl font-bold text-gray-800 mb-4">TAKSİT PLANI</h2>
-              <table className="w-full border-collapse">
+              <h2 className="text-2xl font-bold text-gray-800 mb-4 bg-red-700 text-white p-3 rounded">TAKSİT PLANI VE ÖDEME BİLGİLERİ</h2>
+              <table className="w-full border-collapse shadow-lg">
                 <thead>
-                  <tr className="bg-gray-800 text-white">
-                    <th className="border border-gray-600 px-4 py-3 text-left">Taksit No</th>
-                    <th className="border border-gray-600 px-4 py-3 text-right">Tutar</th>
-                    <th className="border border-gray-600 px-4 py-3 text-center">Vade Tarihi</th>
-                    <th className="border border-gray-600 px-4 py-3 text-center">Durum</th>
+                  <tr className="bg-red-700 text-white">
+                    <th className="border border-red-800 px-4 py-4 text-left">Taksit No</th>
+                    <th className="border border-red-800 px-4 py-4 text-right">Tutar (TL)</th>
+                    <th className="border border-red-800 px-4 py-4 text-center">Vade Tarihi</th>
+                    <th className="border border-red-800 px-4 py-4 text-left">IBAN</th>
+                    <th className="border border-red-800 px-4 py-4 text-center">Durum</th>
                   </tr>
                 </thead>
                 <tbody>
                   {paymentPlan.agreement.installments.map((installment, index) => (
-                    <tr key={index} className={index % 2 === 0 ? 'bg-gray-50' : 'bg-white'}>
-                      <td className="border border-gray-300 px-4 py-3 font-semibold">Taksit {installment.number}</td>
-                      <td className="border border-gray-300 px-4 py-3 text-right font-bold text-green-700">
+                    <tr key={index} className={index % 2 === 0 ? 'bg-red-50' : 'bg-white'}>
+                      <td className="border border-gray-300 px-4 py-4 font-bold text-red-700">
+                        {installment.number}. TAKSİT
+                      </td>
+                      <td className="border border-gray-300 px-4 py-4 text-right font-bold text-lg text-green-700">
                         {formatCurrency(installment.amount)}
                       </td>
-                      <td className="border border-gray-300 px-4 py-3 text-center font-semibold">
+                      <td className="border border-gray-300 px-4 py-4 text-center font-bold text-gray-800">
                         {installment.due_date}
                       </td>
-                      <td className="border border-gray-300 px-4 py-3 text-center">
-                        <span className="px-3 py-1 bg-yellow-100 text-yellow-700 rounded-full text-sm font-medium">
+                      <td className="border border-gray-300 px-4 py-4 font-mono text-sm text-blue-700">
+                        {installment.iban}
+                      </td>
+                      <td className="border border-gray-300 px-4 py-4 text-center">
+                        <span className="px-3 py-1 bg-yellow-400 text-yellow-900 rounded-full text-sm font-bold">
                           {installment.status}
                         </span>
                       </td>
                     </tr>
                   ))}
-                  <tr className="bg-green-600 text-white font-bold">
-                    <td className="border border-green-700 px-4 py-3">TOPLAM</td>
-                    <td className="border border-green-700 px-4 py-3 text-right text-lg">
+                  <tr className="bg-gradient-to-r from-green-700 to-green-800 text-white font-bold">
+                    <td className="border border-green-800 px-4 py-4 text-lg">GENEL TOPLAM</td>
+                    <td className="border border-green-800 px-4 py-4 text-right text-2xl">
                       {formatCurrency(paymentPlan.agreement.total_amount)}
                     </td>
-                    <td className="border border-green-700 px-4 py-3" colSpan="2"></td>
+                    <td className="border border-green-800 px-4 py-4" colSpan="3"></td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
-            {/* Terms and Conditions */}
-            <div className="mb-8 bg-gray-50 p-6 rounded-lg">
-              <h2 className="text-xl font-bold text-gray-800 mb-4">ŞARTLAR VE KOŞULLAR</h2>
-              <ol className="list-decimal list-inside space-y-2 text-gray-700">
-                {paymentPlan.terms.map((term, index) => (
-                  <li key={index} className="leading-relaxed">{term}</li>
+            {/* Legal Basis */}
+            <div className="mb-8 bg-gray-50 border-l-4 border-red-700 p-6 rounded">
+              <h2 className="text-xl font-bold text-red-900 mb-4 flex items-center">
+                <svg className="w-6 h-6 mr-2" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 2a1 1 0 011 1v1.323l3.954 1.582 1.599-.8a1 1 0 01.894 1.79l-1.233.616 1.738 5.42a1 1 0 01-.285 1.05A3.989 3.989 0 0115 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.715-5.349L11 6.477V16h2a1 1 0 110 2H7a1 1 0 110-2h2V6.477L6.237 7.582l1.715 5.349a1 1 0 01-.285 1.05A3.989 3.989 0 015 15a3.989 3.989 0 01-2.667-1.019 1 1 0 01-.285-1.05l1.738-5.42-1.233-.617a1 1 0 01.894-1.788l1.599.799L9 4.323V3a1 1 0 011-1zm-5 8.274l-.818 2.552c.25.112.526.174.818.174.292 0 .569-.062.818-.174L5 10.274zm10 0l-.818 2.552c.25.112.526.174.818.174.292 0 .569-.062.818-.174L15 10.274z" clipRule="evenodd" />
+                </svg>
+                HUKUKİ DAYANAK VE ŞARTLAR
+              </h2>
+              <ol className="list-decimal list-inside space-y-3 text-gray-700 text-sm leading-relaxed">
+                {paymentPlan.legal_basis.map((term, index) => (
+                  <li key={index} className="pl-2">
+                    <span className="font-medium">{term}</span>
+                  </li>
                 ))}
               </ol>
             </div>
 
-            {/* Signatures */}
-            <div className="grid grid-cols-2 gap-8 mt-12 pt-8 border-t-2 border-gray-300">
-              <div className="text-center">
-                <div className="h-24 border-b-2 border-gray-400 mb-2"></div>
-                <p className="font-bold text-gray-800">{paymentPlan.signatures.bank_representative}</p>
-                <p className="text-sm text-gray-600 mt-1">T.C. Ziraat Bankası A.Ş.</p>
-                <p className="text-sm text-gray-600">Kaşe ve İmza</p>
+            {/* Execution Clause */}
+            <div className="mb-8 bg-yellow-100 border-4 border-yellow-600 p-6 rounded-lg">
+              <div className="flex items-start space-x-3">
+                <svg className="w-8 h-8 text-yellow-700 flex-shrink-0 mt-1" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                </svg>
+                <div>
+                  <h3 className="text-lg font-bold text-yellow-900 mb-2">MAHKEME KARARI - İCRA EMRİ</h3>
+                  <p className="text-gray-800 leading-relaxed font-medium">
+                    {paymentPlan.execution_clause}
+                  </p>
+                </div>
               </div>
-              <div className="text-center">
-                <div className="h-24 border-b-2 border-gray-400 mb-2"></div>
-                <p className="font-bold text-gray-800">{paymentPlan.signatures.company_representative}</p>
-                <p className="text-sm text-gray-600 mt-1">E.P.A Lojistik ve İlaç Taşıma</p>
-                <p className="text-sm text-gray-600">Kaşe ve İmza</p>
+            </div>
+
+            {/* Signatures */}
+            <div className="mt-12 pt-8 border-t-4 border-red-700">
+              <div className="bg-gray-50 p-6 rounded-lg mb-6">
+                <h3 className="text-lg font-bold text-gray-800 mb-4 text-center">MAHKEME ONAYI</h3>
+                <div className="text-center space-y-2">
+                  <p className="font-bold text-red-800">{paymentPlan.signatures.court}</p>
+                  <div className="h-20 border-b-2 border-gray-400 my-4 mx-auto w-64"></div>
+                  <p className="font-semibold">{paymentPlan.signatures.judge}</p>
+                  <p className="text-sm text-gray-600">{paymentPlan.signatures.clerk}</p>
+                  <p className="text-xs text-gray-500 mt-2">Tarih: {paymentPlan.document_date}</p>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 gap-8">
+                <div className="text-center bg-red-50 p-6 rounded-lg">
+                  <h4 className="font-bold text-red-900 mb-4">BANKA TEMSİLCİSİ</h4>
+                  <div className="h-24 border-b-2 border-red-700 mb-2"></div>
+                  <p className="font-bold text-gray-800">{paymentPlan.signatures.bank_representative}</p>
+                  <p className="text-sm text-gray-600 mt-1">T.C. Ziraat Bankası A.Ş.</p>
+                  <p className="text-sm text-gray-600">Kaşe ve İmza</p>
+                </div>
+                <div className="text-center bg-orange-50 p-6 rounded-lg">
+                  <h4 className="font-bold text-orange-900 mb-4">ŞİRKET TEMSİLCİSİ</h4>
+                  <div className="h-24 border-b-2 border-orange-700 mb-2"></div>
+                  <p className="font-bold text-gray-800">{paymentPlan.signatures.company_representative}</p>
+                  <p className="text-sm text-gray-600 mt-1">E.P.A Lojistik ve İlaç Taşıma</p>
+                  <p className="text-sm text-gray-600">Kaşe ve İmza</p>
+                </div>
               </div>
             </div>
 
             {/* Footer */}
-            <div className="mt-8 pt-6 border-t border-gray-300 text-center text-sm text-gray-500">
-              <p>Bu belge elektronik ortamda oluşturulmuştur ve yasal olarak geçerlidir.</p>
-              <p className="mt-1">Belge Tarihi: {new Date().toLocaleDateString('tr-TR')}</p>
+            <div className="mt-8 pt-6 border-t-2 border-gray-300 bg-red-700 text-white p-4 rounded text-center">
+              <p className="font-semibold">Bu belge Ankara 3. İdari Tam Yargı Mahkemesi kararı ile EMREDİLMİŞTİR.</p>
+              <p className="text-sm mt-2 text-red-100">Elektronik ortamda oluşturulmuştur ve yasal olarak geçerlidir.</p>
+              <p className="text-sm text-red-100">Belge Oluşturma Tarihi: {new Date().toLocaleDateString('tr-TR', { 
+                day: '2-digit', 
+                month: 'long', 
+                year: 'numeric' 
+              })}</p>
             </div>
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
 
       <style>{`
         @media print {
