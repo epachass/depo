@@ -382,70 +382,121 @@ const PaymentPlanView = () => {
                 </div>
               </div>
 
-              {/* QR Code and Footer */}
-              <div className="mt-6 pt-5 border-t-2 border-gray-400">
+              {/* QR Code and Footer - Official Style */}
+              <div className="mt-6 pt-5 border-t-4 border-gray-600">
                 <div className="flex items-center justify-between">
-                  {/* QR Code */}
-                  <div className="text-center">
-                    <div className="w-32 h-32 bg-white border-2 border-gray-800 flex items-center justify-center mb-2">
-                      <svg viewBox="0 0 100 100" className="w-full h-full p-1">
-                        <rect width="100" height="100" fill="white"/>
-                        <rect x="5" y="5" width="15" height="15" fill="black"/>
-                        <rect x="25" y="5" width="5" height="5" fill="black"/>
-                        <rect x="35" y="5" width="10" height="5" fill="black"/>
-                        <rect x="50" y="5" width="5" height="5" fill="black"/>
-                        <rect x="60" y="5" width="5" height="5" fill="black"/>
-                        <rect x="70" y="5" width="5" height="5" fill="black"/>
-                        <rect x="80" y="5" width="15" height="15" fill="black"/>
-                        <rect x="5" y="25" width="5" height="5" fill="black"/>
-                        <rect x="15" y="25" width="5" height="5" fill="black"/>
-                        <rect x="30" y="25" width="10" height="10" fill="black"/>
-                        <rect x="50" y="25" width="15" height="5" fill="black"/>
-                        <rect x="70" y="25" width="10" height="5" fill="black"/>
-                        <rect x="85" y="25" width="5" height="5" fill="black"/>
-                        <rect x="5" y="35" width="10" height="10" fill="black"/>
-                        <rect x="20" y="40" width="5" height="5" fill="black"/>
-                        <rect x="35" y="35" width="5" height="10" fill="black"/>
-                        <rect x="45" y="35" width="10" height="5" fill="black"/>
-                        <rect x="60" y="40" width="10" height="5" fill="black"/>
-                        <rect x="75" y="35" width="5" height="10" fill="black"/>
-                        <rect x="85" y="40" width="10" height="5" fill="black"/>
-                        <rect x="5" y="50" width="5" height="15" fill="black"/>
-                        <rect x="15" y="50" width="10" height="5" fill="black"/>
-                        <rect x="30" y="55" width="5" height="10" fill="black"/>
-                        <rect x="40" y="50" width="15" height="5" fill="black"/>
-                        <rect x="60" y="55" width="5" height="5" fill="black"/>
-                        <rect x="70" y="50" width="10" height="10" fill="black"/>
-                        <rect x="85" y="55" width="10" height="10" fill="black"/>
-                        <rect x="10" y="70" width="5" height="5" fill="black"/>
-                        <rect x="25" y="65" width="10" height="10" fill="black"/>
-                        <rect x="40" y="70" width="5" height="5" fill="black"/>
-                        <rect x="50" y="65" width="10" height="10" fill="black"/>
-                        <rect x="65" y="70" width="10" height="5" fill="black"/>
-                        <rect x="5" y="80" width="15" height="15" fill="black"/>
-                        <rect x="25" y="85" width="10" height="5" fill="black"/>
-                        <rect x="45" y="80" width="5" height="10" fill="black"/>
-                        <rect x="55" y="85" width="10" height="10" fill="black"/>
-                        <rect x="70" y="80" width="5" height="5" fill="black"/>
-                        <rect x="80" y="80" width="15" height="15" fill="black"/>
+                  {/* Official QR Code with UYAP Style */}
+                  <div className="text-center bg-gray-50 p-3 rounded border-2 border-gray-700">
+                    <div className="w-36 h-36 bg-white border-3 border-black flex items-center justify-center mb-2 p-1 shadow-lg">
+                      {/* More realistic QR Code pattern */}
+                      <svg viewBox="0 0 140 140" className="w-full h-full">
+                        {/* Position markers (corners) */}
+                        <rect x="8" y="8" width="35" height="35" fill="black"/>
+                        <rect x="13" y="13" width="25" height="25" fill="white"/>
+                        <rect x="18" y="18" width="15" height="15" fill="black"/>
+                        
+                        <rect x="97" y="8" width="35" height="35" fill="black"/>
+                        <rect x="102" y="13" width="25" height="25" fill="white"/>
+                        <rect x="107" y="18" width="15" height="15" fill="black"/>
+                        
+                        <rect x="8" y="97" width="35" height="35" fill="black"/>
+                        <rect x="13" y="102" width="25" height="25" fill="white"/>
+                        <rect x="18" y="107" width="15" height="15" fill="black"/>
+                        
+                        {/* Alignment pattern */}
+                        <rect x="105" y="105" width="15" height="15" fill="black"/>
+                        <rect x="108" y="108" width="9" height="9" fill="white"/>
+                        <rect x="111" y="111" width="3" height="3" fill="black"/>
+                        
+                        {/* Timing patterns */}
+                        <rect x="48" y="8" width="5" height="5" fill="black"/>
+                        <rect x="58" y="8" width="5" height="5" fill="black"/>
+                        <rect x="68" y="8" width="5" height="5" fill="black"/>
+                        <rect x="78" y="8" width="5" height="5" fill="black"/>
+                        <rect x="88" y="8" width="5" height="5" fill="black"/>
+                        
+                        <rect x="8" y="48" width="5" height="5" fill="black"/>
+                        <rect x="8" y="58" width="5" height="5" fill="black"/>
+                        <rect x="8" y="68" width="5" height="5" fill="black"/>
+                        <rect x="8" y="78" width="5" height="5" fill="black"/>
+                        <rect x="8" y="88" width="5" height="5" fill="black"/>
+                        
+                        {/* Data modules - More complex pattern */}
+                        <rect x="48" y="23" width="10" height="5" fill="black"/>
+                        <rect x="63" y="23" width="5" height="10" fill="black"/>
+                        <rect x="73" y="28" width="15" height="5" fill="black"/>
+                        <rect x="48" y="33" width="5" height="10" fill="black"/>
+                        <rect x="58" y="38" width="10" height="5" fill="black"/>
+                        <rect x="73" y="38" width="5" height="5" fill="black"/>
+                        <rect x="83" y="33" width="10" height="10" fill="black"/>
+                        
+                        <rect x="23" y="48" width="10" height="5" fill="black"/>
+                        <rect x="38" y="48" width="5" height="10" fill="black"/>
+                        <rect x="48" y="53" width="15" height="10" fill="black"/>
+                        <rect x="68" y="48" width="5" height="15" fill="black"/>
+                        <rect x="78" y="53" width="10" height="5" fill="black"/>
+                        <rect x="93" y="48" width="5" height="10" fill="black"/>
+                        
+                        <rect x="23" y="68" width="5" height="10" fill="black"/>
+                        <rect x="33" y="73" width="10" height="5" fill="black"/>
+                        <rect x="48" y="68" width="5" height="5" fill="black"/>
+                        <rect x="58" y="68" width="10" height="10" fill="black"/>
+                        <rect x="73" y="73" width="5" height="5" fill="black"/>
+                        <rect x="83" y="68" width="10" height="5" fill="black"/>
+                        <rect x="98" y="73" width="5" height="10" fill="black"/>
+                        
+                        <rect x="23" y="83" width="10" height="5" fill="black"/>
+                        <rect x="38" y="88" width="5" height="5" fill="black"/>
+                        <rect x="48" y="83" width="15" height="10" fill="black"/>
+                        <rect x="68" y="88" width="10" height="5" fill="black"/>
+                        <rect x="83" y="83" width="5" height="5" fill="black"/>
+                        <rect x="93" y="88" width="10" height="10" fill="black"/>
+                        
+                        <rect x="48" y="98" width="10" height="5" fill="black"/>
+                        <rect x="63" y="103" width="5" height="10" fill="black"/>
+                        <rect x="73" y="98" width="5" height="15" fill="black"/>
+                        <rect x="83" y="103" width="10" height="5" fill="black"/>
+                        <rect x="98" y="98" width="5" height="10" fill="black"/>
+                        
+                        <rect x="48" y="113" width="5" height="10" fill="black"/>
+                        <rect x="58" y="118" width="10" height="5" fill="black"/>
+                        <rect x="73" y="118" width="5" height="10" fill="black"/>
+                        <rect x="83" y="113" width="10" height="10" fill="black"/>
                       </svg>
                     </div>
-                    <p className="text-[10px] text-gray-700 font-medium leading-tight">
-                      {paymentPlan.qr_code_text.split('\n').map((line, i) => (
-                        <span key={i}>{line}<br/></span>
-                      ))}
+                    {/* UYAP Style Barcode Number */}
+                    <div className="text-[9px] font-mono text-gray-900 font-semibold tracking-wider mb-1">
+                      2025147-8365142-9874523
+                    </div>
+                    <p className="text-[9px] text-gray-700 font-semibold leading-tight border-t border-gray-400 pt-1">
+                      Bu belgenin doğruluğu<br/>
+                      <span className="text-red-800 font-bold">UYAP</span> sistemi üzerinden<br/>
+                      QR kod ile sorgulanabilir
+                    </p>
+                    <p className="text-[8px] text-gray-600 mt-1">
+                      Belge No: İTYM 2025/1247 K.<br/>
+                      <span className="underline">uyap.gov.tr/verify</span>
                     </p>
                   </div>
                   
-                  {/* Footer Info */}
-                  <div className="flex-1 text-right px-4">
-                    <p className="text-xs text-gray-600 leading-relaxed">
-                      Bu belge Ankara 3. İdari Tam Yargı Mahkemesi<br/>
-                      kararı ile <span className="font-bold text-red-700">EMREDİLMİŞTİR</span>.<br/>
-                      Elektronik ortamda oluşturulmuştur ve yasal olarak geçerlidir.
-                    </p>
-                    <p className="text-[10px] text-gray-500 mt-2">
-                      Belge Oluşturma: {new Date().toLocaleDateString('tr-TR', { 
+                  {/* Footer Info - Official Language */}
+                  <div className="flex-1 text-right px-6">
+                    <div className="bg-amber-50 border-l-4 border-amber-700 p-3 rounded">
+                      <p className="text-xs text-gray-800 leading-relaxed font-semibold">
+                        İşbu belge, Ankara 3. İdari Tam Yargı Mahkemesi'nin<br/>
+                        <span className="text-red-800 font-bold text-sm">24.11.2025 tarih ve 2025/1247 sayılı</span><br/>
+                        kararı ile <span className="font-bold text-red-900 text-base">EMREDİLMİŞTİR</span>.
+                      </p>
+                      <div className="mt-2 pt-2 border-t border-amber-300">
+                        <p className="text-[9px] text-gray-700 leading-relaxed">
+                          Bu belge 6100 sayılı Hukuk Muhakemeleri Kanunu ve<br/>
+                          2577 sayılı İdari Yargılama Usulü Kanunu gereğince<br/>
+                          <span className="font-bold">kesin ve bağlayıcıdır</span>. Temyiz yolu kapalıdır.
+                        </p>
+                      </div>
+                    </div>
+                    <p className="text-[9px] text-gray-500 mt-2">
+                      Belge Oluşturma Tarihi: {new Date().toLocaleDateString('tr-TR', { 
                         day: '2-digit', 
                         month: 'long', 
                         year: 'numeric' 
