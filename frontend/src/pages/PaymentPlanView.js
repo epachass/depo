@@ -235,27 +235,60 @@ const PaymentPlanView = () => {
               {/* Signatures */}
               <div className="mt-8 pt-6 border-t-4 border-gray-700">
                 {/* Court Approval */}
-                <div className="bg-gray-100 p-4 rounded border-2 border-gray-700 mb-5">
-                  <h3 className="text-base font-bold text-gray-900 mb-3 text-center uppercase">Mahkeme Onayı</h3>
+                <div className="bg-gradient-to-b from-gray-50 to-gray-100 p-5 rounded-lg border-4 border-gray-800 mb-5 shadow-lg">
+                  <h3 className="text-base font-bold text-gray-900 mb-4 text-center uppercase tracking-wider">Mahkeme Onayı</h3>
                   <div className="text-center">
-                    <p className="font-bold text-red-900 text-sm">{paymentPlan.signatures.court}</p>
-                    {/* Stamp */}
-                    <div className="my-3 mx-auto w-48 h-48 border-4 border-red-900 rounded-full flex items-center justify-center bg-red-50 relative">
-                      <div className="text-center">
-                        <p className="text-xs font-bold text-red-900 leading-tight">
-                          {paymentPlan.signatures.judge_stamp.split('\n').map((line, i) => (
-                            <span key={i}>{line}<br/></span>
-                          ))}
-                        </p>
+                    <p className="font-bold text-red-900 text-sm mb-2">{paymentPlan.signatures.court}</p>
+                    {/* Official Court Stamp - Worn effect */}
+                    <div className="my-4 mx-auto w-52 h-52 relative">
+                      {/* Outer circle with worn effect */}
+                      <div className="absolute inset-0 rounded-full" style={{
+                        border: '6px solid #7f1d1d',
+                        opacity: 0.85,
+                        filter: 'blur(0.3px)'
+                      }}></div>
+                      {/* Inner stamp area */}
+                      <div className="absolute inset-2 rounded-full bg-red-50 flex items-center justify-center" style={{
+                        border: '3px solid #991b1b',
+                        opacity: 0.9,
+                        background: 'radial-gradient(circle, #fef2f2 0%, #fee2e2 100%)'
+                      }}>
+                        {/* T.C. Symbol */}
+                        <div className="absolute top-6 left-1/2 transform -translate-x-1/2">
+                          <div className="text-red-900 font-bold text-lg tracking-wider">T.C.</div>
+                        </div>
+                        {/* Main content */}
+                        <div className="text-center px-2">
+                          <p className="text-[9px] font-bold text-red-900 leading-tight tracking-tight uppercase">
+                            TÜRKİYE CUMHURİYETİ<br/>
+                            ANKARA 3. İDARİ TAM YARGI<br/>
+                            MAHKEMESİ<br/>
+                            <span className="text-[8px]">HAKİM: MURAT TUFAN</span>
+                          </p>
+                        </div>
+                        {/* Bottom stars decoration */}
+                        <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex space-x-1">
+                          <span className="text-red-900 text-xs">★</span>
+                          <span className="text-red-900 text-xs">★</span>
+                          <span className="text-red-900 text-xs">★</span>
+                        </div>
                       </div>
-                      {/* Signature overlay */}
-                      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2">
-                        <div className="font-serif italic text-2xl text-red-900 font-bold" style={{transform: 'rotate(-10deg)'}}>
+                      {/* Signature overlay with worn ink effect */}
+                      <div className="absolute bottom-12 left-1/2 transform -translate-x-1/2">
+                        <div className="font-serif italic text-2xl text-red-950 font-bold" style={{
+                          transform: 'rotate(-12deg)',
+                          opacity: 0.85,
+                          textShadow: '0.5px 0.5px 1px rgba(0,0,0,0.3)'
+                        }}>
                           {paymentPlan.signatures.judge_signature}
                         </div>
                       </div>
+                      {/* Worn texture overlay */}
+                      <div className="absolute inset-0 rounded-full pointer-events-none" style={{
+                        background: 'radial-gradient(circle at 30% 40%, rgba(0,0,0,0.05) 0%, transparent 40%), radial-gradient(circle at 70% 60%, rgba(0,0,0,0.03) 0%, transparent 30%)'
+                      }}></div>
                     </div>
-                    <p className="font-bold text-sm">{paymentPlan.signatures.judge}</p>
+                    <p className="font-bold text-sm mt-2">{paymentPlan.signatures.judge}</p>
                     <p className="text-xs text-gray-600">{paymentPlan.signatures.clerk}</p>
                     <p className="text-xs text-gray-500 mt-1">Tarih: {paymentPlan.court.decision_date}</p>
                   </div>
@@ -263,48 +296,88 @@ const PaymentPlanView = () => {
                 
                 <div className="grid grid-cols-2 gap-5 text-sm">
                   {/* Bank Representative */}
-                  <div className="bg-red-50 p-4 rounded border-2 border-red-700">
-                    <h4 className="font-bold text-red-900 mb-3 text-center uppercase text-xs">Banka Temsilcisi</h4>
-                    {/* Bank Stamp */}
-                    <div className="mx-auto w-32 h-32 border-4 border-red-800 rounded flex items-center justify-center bg-white mb-2 relative">
-                      <div className="text-center">
-                        <p className="text-[10px] font-bold text-red-900 leading-tight">
-                          {paymentPlan.signatures.bank_stamp.split('\n').map((line, i) => (
-                            <span key={i}>{line}<br/></span>
-                          ))}
-                        </p>
+                  <div className="bg-gradient-to-b from-red-50 to-white p-4 rounded-lg border-3 border-red-800 shadow-md">
+                    <h4 className="font-bold text-red-900 mb-3 text-center uppercase text-xs tracking-wider">Banka Temsilcisi</h4>
+                    {/* Ziraat Bank Official Stamp */}
+                    <div className="mx-auto w-36 h-36 relative mb-2">
+                      {/* Outer circle */}
+                      <div className="absolute inset-0 rounded-full" style={{
+                        border: '5px solid #991b1b',
+                        opacity: 0.9
+                      }}></div>
+                      {/* Inner area */}
+                      <div className="absolute inset-1 rounded-full bg-white flex items-center justify-center" style={{
+                        border: '2px solid #b91c1c',
+                        opacity: 0.95
+                      }}>
+                        {/* Wheat/Başak icon representation */}
+                        <div className="text-center">
+                          <div className="text-red-900 font-bold text-lg mb-1">🌾</div>
+                          <p className="text-[8px] font-bold text-red-900 leading-tight tracking-tight uppercase">
+                            T.C. ZİRAAT BANKASI<br/>
+                            A.Ş.<br/>
+                            GENEL MÜDÜRLÜK<br/>
+                            <span className="text-[7px]">ANKARA</span>
+                          </p>
+                        </div>
                       </div>
                       {/* Signature */}
-                      <div className="absolute bottom-3 left-1/2 transform -translate-x-1/2">
-                        <div className="font-serif italic text-base text-red-900 font-bold" style={{transform: 'rotate(-5deg)'}}>
+                      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2">
+                        <div className="font-serif italic text-base text-red-950 font-bold" style={{
+                          transform: 'rotate(-8deg)',
+                          opacity: 0.85
+                        }}>
                           A.Yılmaz
                         </div>
                       </div>
+                      {/* Worn effect */}
+                      <div className="absolute inset-0 rounded-full pointer-events-none" style={{
+                        background: 'radial-gradient(circle at 40% 30%, rgba(0,0,0,0.04) 0%, transparent 35%)'
+                      }}></div>
                     </div>
-                    <p className="font-bold text-gray-900 text-xs text-center">{paymentPlan.signatures.bank_representative}</p>
+                    <p className="font-bold text-gray-900 text-xs text-center mt-2">{paymentPlan.signatures.bank_representative}</p>
                     <p className="text-[10px] text-gray-600 text-center">{paymentPlan.signatures.bank_signature}</p>
                   </div>
 
                   {/* Company Representative */}
-                  <div className="bg-orange-50 p-4 rounded border-2 border-orange-700">
-                    <h4 className="font-bold text-orange-900 mb-3 text-center uppercase text-xs">Şirket Temsilcisi</h4>
+                  <div className="bg-gradient-to-b from-orange-50 to-white p-4 rounded-lg border-3 border-orange-800 shadow-md">
+                    <h4 className="font-bold text-orange-900 mb-3 text-center uppercase text-xs tracking-wider">Şirket Temsilcisi</h4>
                     {/* Company Stamp */}
-                    <div className="mx-auto w-32 h-32 border-4 border-orange-800 rounded flex items-center justify-center bg-white mb-2 relative">
-                      <div className="text-center">
-                        <p className="text-[10px] font-bold text-orange-900 leading-tight">
-                          {paymentPlan.signatures.company_stamp.split('\n').map((line, i) => (
-                            <span key={i}>{line}<br/></span>
-                          ))}
-                        </p>
+                    <div className="mx-auto w-36 h-36 relative mb-2">
+                      {/* Outer circle */}
+                      <div className="absolute inset-0 rounded-full" style={{
+                        border: '5px solid #c2410c',
+                        opacity: 0.9
+                      }}></div>
+                      {/* Inner area */}
+                      <div className="absolute inset-1 rounded-full bg-white flex items-center justify-center" style={{
+                        border: '2px solid #ea580c',
+                        opacity: 0.95
+                      }}>
+                        <div className="text-center px-1">
+                          <p className="text-[8px] font-bold text-orange-900 leading-tight tracking-tight uppercase">
+                            E.P.A LOJİSTİK VE<br/>
+                            İLAÇ TAŞIMA<br/>
+                            <span className="text-[7px]">VERGİ NO: 1234567890<br/>
+                            İZMİR</span>
+                          </p>
+                        </div>
                       </div>
-                      {/* ATEŞ Signature - Italic */}
-                      <div className="absolute bottom-3 left-1/2 transform -translate-x-1/2">
-                        <div className="font-serif italic text-xl text-orange-900 font-bold" style={{transform: 'rotate(-8deg)'}}>
+                      {/* Signature */}
+                      <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2">
+                        <div className="font-serif italic text-lg text-orange-950 font-bold" style={{
+                          transform: 'rotate(-10deg)',
+                          opacity: 0.85
+                        }}>
                           {paymentPlan.signatures.company_signature}
                         </div>
                       </div>
+                      {/* Worn effect */}
+                      <div className="absolute inset-0 rounded-full pointer-events-none" style={{
+                        background: 'radial-gradient(circle at 35% 45%, rgba(0,0,0,0.04) 0%, transparent 35%)'
+                      }}></div>
                     </div>
-                    <p className="font-bold text-gray-900 text-xs text-center">{paymentPlan.signatures.company_representative}</p>
+                    <p className="font-bold text-gray-900 text-xs text-center mt-2">{paymentPlan.signatures.company_representative}</p>
                   </div>
                 </div>
               </div>
