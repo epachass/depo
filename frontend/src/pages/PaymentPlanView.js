@@ -59,40 +59,53 @@ const PaymentPlanView = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-8">
+    <div className="min-h-screen bg-gray-100 p-8">
       <div className="max-w-5xl mx-auto">
         {/* Print Button */}
         <div className="mb-4 no-print">
-          <Button onClick={handlePrint} className="bg-orange-600 hover:bg-orange-700">
+          <Button onClick={handlePrint} className="bg-red-700 hover:bg-red-800">
             <Printer className="w-4 h-4 mr-2" />
-            Yazdır
+            Yazdır / İndir
           </Button>
         </div>
 
         {/* Document */}
-        <Card className="shadow-2xl">
-          <CardContent className="p-12 bg-white" id="payment-plan-document">
-            {/* Header */}
-            <div className="text-center mb-8 border-b-4 border-orange-600 pb-6">
-              <div className="flex items-center justify-center mb-4">
-                <FileText className="w-16 h-16 text-orange-600" />
+        <Card className="shadow-2xl border-4 border-red-700">
+          <CardContent className="p-0 bg-white" id="payment-plan-document">
+            {/* Ziraat Bankası Header */}
+            <div className="bg-gradient-to-r from-red-700 to-red-800 text-white p-8">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-4">
+                  {/* Ziraat Logo Placeholder */}
+                  <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center">
+                    <div className="text-red-700 font-bold text-2xl">Z</div>
+                  </div>
+                  <div>
+                    <h1 className="text-3xl font-bold">T.C. ZİRAAT BANKASI A.Ş.</h1>
+                    <p className="text-red-100 text-sm">Türkiye'nin Bankası</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm text-red-100">Belge No</p>
+                  <p className="font-bold text-lg">{paymentPlan.document_number}</p>
+                </div>
               </div>
-              <h1 className="text-4xl font-bold text-gray-800 mb-2">{paymentPlan.document_title}</h1>
-              <p className="text-gray-600">Belge No: {paymentPlan.document_number}</p>
-              <p className="text-gray-600">Tarih: {paymentPlan.document_date}</p>
             </div>
 
-            {/* Bank Info */}
-            <div className="mb-8 bg-blue-50 p-6 rounded-lg">
-              <h2 className="text-xl font-bold text-blue-900 mb-3">BANKA BİLGİLERİ</h2>
-              <div className="space-y-1 text-gray-700">
-                <p className="font-bold text-lg">{paymentPlan.bank.name}</p>
-                <p>{paymentPlan.bank.address}</p>
-                <p>Telefon: {paymentPlan.bank.phone}</p>
-                <p>Vergi Dairesi: {paymentPlan.bank.tax_office}</p>
-                <p>Vergi No: {paymentPlan.bank.tax_number}</p>
+            {/* Court Decision Banner */}
+            <div className="bg-yellow-50 border-y-4 border-yellow-600 p-6 text-center">
+              <div className="flex items-center justify-center mb-2">
+                <svg className="w-12 h-12 text-yellow-700" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-11a1 1 0 10-2 0v3.586L7.707 9.293a1 1 0 00-1.414 1.414l3 3a1 1 0 001.414 0l3-3a1 1 0 00-1.414-1.414L11 10.586V7z" clipRule="evenodd" />
+                </svg>
               </div>
+              <h2 className="text-2xl font-bold text-yellow-900 mb-1">{paymentPlan.document_title}</h2>
+              <p className="text-yellow-800 font-semibold text-lg">{paymentPlan.document_subtitle}</p>
+              <p className="text-yellow-700 mt-2">{paymentPlan.court.name}</p>
+              <p className="text-yellow-700">Karar Tarihi: {paymentPlan.court.decision_date} | Karar No: {paymentPlan.court.decision_number}</p>
             </div>
+
+            <div className="p-12">{/* Rest of content */}
 
             {/* Company Info */}
             <div className="mb-8 bg-orange-50 p-6 rounded-lg">
