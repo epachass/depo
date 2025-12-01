@@ -1199,6 +1199,113 @@ async def export_to_excel():
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
+# ==================== DATA BACKUP/RESTORE ====================
+
+@api_router.get("/backup/export-all-data")
+async def export_all_data():
+    """Tüm verileri yedekle"""
+    try:
+        data = {
+            "customers": await db.customers.find({}, {"_id": 0}).to_list(10000),
+            "products": await db.products.find({}, {"_id": 0}).to_list(10000),
+            "invoices": await db.invoices.find({}, {"_id": 0}).to_list(10000),
+            "incomes": await db.incomes.find({}, {"_id": 0}).to_list(10000),
+            "expenses": await db.expenses.find({}, {"_id": 0}).to_list(10000),
+            "bank_accounts": await db.bank_accounts.find({}, {"_id": 0}).to_list(10000),
+            "bank_debts": await db.bank_debts.find({}, {"_id": 0}).to_list(10000),
+            "bank_receivables": await db.bank_receivables.find({}, {"_id": 0}).to_list(10000),
+            "lawsuits": await db.lawsuits.find({}, {"_id": 0}).to_list(10000),
+            "backup_date": datetime.now(timezone.utc).isoformat()
+        }
+        return data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Yedekleme hatası: {str(e)}")
+
+@api_router.post("/backup/import-all-data")
+async def import_all_data(data: dict):
+    """Yedeklenen verileri geri yükle"""
+    try:
+        # Mevcut verileri temizle (opsiyonel - istenirse)
+        # await db.customers.delete_many({})
+        # ... diğer koleksiyonlar
+        
+        # Verileri import et
+        if data.get("customers"):
+            for item in data["customers"]:
+                await db.customers.update_one(
+                    {"id": item["id"]}, 
+                    {"$set": item}, 
+                    upsert=True
+                )
+        
+        if data.get("products"):
+            for item in data["products"]:
+                await db.products.update_one(
+                    {"id": item["id"]}, 
+                    {"$set": item}, 
+                    upsert=True
+                )
+        
+        if data.get("invoices"):
+            for item in data["invoices"]:
+                await db.invoices.update_one(
+                    {"id": item["id"]}, 
+                    {"$set": item}, 
+                    upsert=True
+                )
+        
+        if data.get("incomes"):
+            for item in data["incomes"]:
+                await db.incomes.update_one(
+                    {"id": item["id"]}, 
+                    {"$set": item}, 
+                    upsert=True
+                )
+        
+        if data.get("expenses"):
+            for item in data["expenses"]:
+                await db.expenses.update_one(
+                    {"id": item["id"]}, 
+                    {"$set": item}, 
+                    upsert=True
+                )
+        
+        if data.get("bank_accounts"):
+            for item in data["bank_accounts"]:
+                await db.bank_accounts.update_one(
+                    {"id": item["id"]}, 
+                    {"$set": item}, 
+                    upsert=True
+                )
+        
+        if data.get("bank_debts"):
+            for item in data["bank_debts"]:
+                await db.bank_debts.update_one(
+                    {"id": item["id"]}, 
+                    {"$set": item}, 
+                    upsert=True
+                )
+        
+        if data.get("bank_receivables"):
+            for item in data["bank_receivables"]:
+                await db.bank_receivables.update_one(
+                    {"id": item["id"]}, 
+                    {"$set": item}, 
+                    upsert=True
+                )
+        
+        if data.get("lawsuits"):
+            for item in data["lawsuits"]:
+                await db.lawsuits.update_one(
+                    {"id": item["id"]}, 
+                    {"$set": item}, 
+                    upsert=True
+                )
+        
+        return {"message": "Veriler başarıyla geri yüklendi"}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Geri yükleme hatası: {str(e)}")
+
 # Include the router in the main app
 app.include_router(api_router)
 
