@@ -158,6 +158,7 @@ function App() {
               )
             }
           />
+          <Route path="/payment-plan" element={<PaymentPlanView />} />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </BrowserRouter>
