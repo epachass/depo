@@ -390,6 +390,16 @@ const LawsuitManagement = ({ onLogout }) => {
                           >
                             <Pencil className="w-4 h-4" />
                           </Button>
+                          {lawsuit.case_number === '2025/ÖP-001' && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => window.open(`/payment-plan?id=${lawsuit.id}`, '_blank')}
+                              title="Ödeme Planını Görüntüle"
+                            >
+                              <FileText className="w-4 h-4 text-blue-600" />
+                            </Button>
+                          )}
                           <Button
                             data-testid={`delete-lawsuit-${lawsuit.id}`}
                             variant="ghost"
