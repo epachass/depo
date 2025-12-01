@@ -511,14 +511,22 @@ async def get_payment_plan(lawsuit_id: str):
     # Ödeme planı detayları
     payment_plan = {
         "document_title": "ÖDEME PLANI",
-        "document_number": "ZB/2024/ÖP-001",
+        "document_subtitle": "İdari Tam Yargı Mahkemesi Kararı Gereği",
+        "document_number": "İTYM 2024/865 E., 2024/1247 K.",
         "document_date": "15 Kasım 2024",
+        "court": {
+            "name": "ANKARA 3. İDARİ TAM YARGI MAHKEMESİ",
+            "decision_date": "15.11.2024",
+            "decision_number": "2024/1247",
+            "judge": "Mahkeme Başkanı: Hakim Ayşe YILMAZ"
+        },
         "bank": {
             "name": "T.C. ZİRAAT BANKASI A.Ş.",
             "address": "Alparslan Türkeş Caddesi, No: 5/A, Ulus, Altındağ/ANKARA",
             "phone": "+90 312 584 20 00",
             "tax_office": "Ankara Vergi Dairesi",
-            "tax_number": "0560003354"
+            "tax_number": "0560003354",
+            "logo_text": "ZİRAAT BANKASI"
         },
         "company": {
             "name": "E.P.A LOJİSTİK VE İLAÇ TAŞIMA",
@@ -529,6 +537,8 @@ async def get_payment_plan(lawsuit_id: str):
         },
         "agreement": {
             "total_amount": 172400252.32,
+            "blocked_account_amount": 93249867.84,
+            "accrued_interest": 79150384.48,
             "installment_count": 4,
             "installment_amount": 43100063.08,
             "installments": [
@@ -536,38 +546,49 @@ async def get_payment_plan(lawsuit_id: str):
                     "number": 1,
                     "amount": 43100063.08,
                     "due_date": "30.12.2025",
-                    "status": "Beklemede"
+                    "status": "Beklemede",
+                    "iban": "TR98 0001 0012 3456 7890 1234 56"
                 },
                 {
                     "number": 2,
                     "amount": 43100063.08,
                     "due_date": "30.06.2026",
-                    "status": "Beklemede"
+                    "status": "Beklemede",
+                    "iban": "TR98 0001 0012 3456 7890 1234 56"
                 },
                 {
                     "number": 3,
                     "amount": 43100063.08,
                     "due_date": "30.12.2026",
-                    "status": "Beklemede"
+                    "status": "Beklemede",
+                    "iban": "TR98 0001 0012 3456 7890 1234 56"
                 },
                 {
                     "number": 4,
                     "amount": 43100063.08,
                     "due_date": "30.06.2027",
-                    "status": "Beklemede"
+                    "status": "Beklemede",
+                    "iban": "TR98 0001 0012 3456 7890 1234 56"
                 }
             ]
         },
-        "terms": [
-            "İşbu ödeme planı, taraflar arasında mutabık kalınan şartlar çerçevesinde düzenlenmiştir.",
-            "Blokeli hesapta bulunan 93.249.867,84 TL'lik bakiye ile birlikte tahakkuk eden faizler ve diğer alacaklar dahil olmak üzere toplam alacak tutarı 172.400.252,32 TL olarak belirlenmiştir.",
-            "Ödeme 4 (dört) eşit taksit halinde yukarıda belirtilen tarihlerde yapılacaktır.",
-            "Her bir taksit tutarı 43.100.063,08 TL'dir.",
-            "Vade tarihlerinde ödemede gecikilmesi halinde yasal faiz uygulanacaktır.",
-            "Taksitlerden herhangi birinin vadesinde ödenmemesi durumunda, kalan taksitlerin tamamı muaccel hale gelecektir.",
-            "Bu ödeme planı her iki tarafın hukuki sorumluluklarını ortadan kaldırmaz, sadece ödeme şeklini düzenler."
+        "legal_basis": [
+            "İşbu ödeme planı, Ankara 3. İdari Tam Yargı Mahkemesi'nin 15.11.2024 tarih ve 2024/1247 sayılı kararı ile kesinleşmiş olup, 2577 sayılı İdari Yargılama Usulü Kanunu hükümleri uyarınca düzenlenmiştir.",
+            "Mahkeme kararı gereğince, T.C. Ziraat Bankası A.Ş. nezdinde E.P.A Lojistik ve İlaç Taşıma şirketine ait IBAN: TR98 0001 0012 3456 7890 1234 56 numaralı hesapta bulunan 93.249.867,84 TL'lik blokeli tutar ile birlikte tahakkuk eden faiz ve diğer fer'i alacaklar dahil olmak üzere toplam 172.400.252,32 TL'lik alacağın tasfiye edilmesine karar verilmiştir.",
+            "Ödemenin 4 (dört) eşit taksit halinde, aşağıda belirtilen vade tarihlerinde yapılması hususu mahkeme kararı ile kesinleşmiştir.",
+            "İlk taksit ödemesi 30 Aralık 2025 tarihinde, müteakip ödemeler 6'şar aylık periyotlarla gerçekleştirilecektir.",
+            "Her bir taksit tutarı 43.100.063,08 TL olarak belirlenmiştir.",
+            "2004 sayılı İcra ve İflas Kanunu'nun 349. maddesi uyarınca, vade tarihlerinde ödemede gecikilmesi halinde yasal faiz tahakkuk edecektir.",
+            "Taksitlerden herhangi birinin vadesinde tam olarak ödenmemesi durumunda, İcra ve İflas Kanunu'nun ilgili hükümleri gereğince kalan taksitlerin tamamı muaccel hale gelecek ve derhal tahsil işlemleri başlatılacaktır.",
+            "İşbu ödeme planı, 6100 sayılı Hukuk Muhakemeleri Kanunu ve 2577 sayılı İdari Yargılama Usulü Kanunu çerçevesinde bağlayıcı niteliktedir.",
+            "Mahkeme kararının kesinleşmesinden sonra bu ödeme planına karşı herhangi bir hukuki yol başvurusu yapılamaz.",
+            "Taraflar, işbu ödeme planında belirtilen hususları kabul ve taahhüt etmiş olup, yerine getirilmemesi durumunda mahkeme nezdinde icra takibi başlatılacaktır."
         ],
+        "execution_clause": "İşbu ödeme planı, Ankara 3. İdari Tam Yargı Mahkemesi'nin yukarıda belirtilen kararı ile EMREDİLMİŞTİR. Karar kesindir ve taraflarca derhal uygulanması zorunludur. 2577 sayılı Kanun'un 28. maddesi gereğince bu karara karşı 15 gün içinde temyiz yolu kapalıdır.",
         "signatures": {
+            "court": "Ankara 3. İdari Tam Yargı Mahkemesi",
+            "judge": "Hakim Ayşe YILMAZ",
+            "clerk": "Mahkeme Kâtibi: Mehmet KAYA",
             "bank_representative": "Ziraat Bankası Yetkili İmza",
             "company_representative": "E.P.A Lojistik Yönetici - Eren ATEŞ"
         }
