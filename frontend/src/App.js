@@ -14,6 +14,7 @@ import BankAccountsManagement from '@/pages/BankAccountsManagement';
 import BankDebtsManagement from '@/pages/BankDebtsManagement';
 import BankReceivablesManagement from '@/pages/BankReceivablesManagement';
 import LawsuitManagement from '@/pages/LawsuitManagement';
+import PaymentPlanView from '@/pages/PaymentPlanView';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 export const API = `${BACKEND_URL}/api`;
