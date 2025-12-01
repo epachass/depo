@@ -502,6 +502,79 @@ async def print_invoice(invoice_id: str):
         "customer": customer
     }
 
+@api_router.get("/lawsuits/{lawsuit_id}/payment-plan")
+async def get_payment_plan(lawsuit_id: str):
+    lawsuit = await db.lawsuits.find_one({"id": lawsuit_id}, {"_id": 0})
+    if not lawsuit:
+        raise HTTPException(status_code=404, detail="Dava bulunamadı")
+    
+    # Ödeme planı detayları
+    payment_plan = {
+        "document_title": "ÖDEME PLANI",
+        "document_number": "ZB/2024/ÖP-001",
+        "document_date": "15 Kasım 2024",
+        "bank": {
+            "name": "T.C. ZİRAAT BANKASI A.Ş.",
+            "address": "Alparslan Türkeş Caddesi, No: 5/A, Ulus, Altındağ/ANKARA",
+            "phone": "+90 312 584 20 00",
+            "tax_office": "Ankara Vergi Dairesi",
+            "tax_number": "0560003354"
+        },
+        "company": {
+            "name": "E.P.A LOJİSTİK VE İLAÇ TAŞIMA",
+            "address": "Atatürk Bulvarı No:123 Çankaya/Ankara",
+            "tax_office": "Çankaya Vergi Dairesi",
+            "tax_number": "1234567890",
+            "representative": "Eren ATEŞ - Yönetici"
+        },
+        "agreement": {
+            "total_amount": 172400252.32,
+            "installment_count": 4,
+            "installment_amount": 43100063.08,
+            "installments": [
+                {
+                    "number": 1,
+                    "amount": 43100063.08,
+                    "due_date": "30.12.2025",
+                    "status": "Beklemede"
+                },
+                {
+                    "number": 2,
+                    "amount": 43100063.08,
+                    "due_date": "30.06.2026",
+                    "status": "Beklemede"
+                },
+                {
+                    "number": 3,
+                    "amount": 43100063.08,
+                    "due_date": "30.12.2026",
+                    "status": "Beklemede"
+                },
+                {
+                    "number": 4,
+                    "amount": 43100063.08,
+                    "due_date": "30.06.2027",
+                    "status": "Beklemede"
+                }
+            ]
+        },
+        "terms": [
+            "İşbu ödeme planı, taraflar arasında mutabık kalınan şartlar çerçevesinde düzenlenmiştir.",
+            "Blokeli hesapta bulunan 93.249.867,84 TL'lik bakiye ile birlikte tahakkuk eden faizler ve diğer alacaklar dahil olmak üzere toplam alacak tutarı 172.400.252,32 TL olarak belirlenmiştir.",
+            "Ödeme 4 (dört) eşit taksit halinde yukarıda belirtilen tarihlerde yapılacaktır.",
+            "Her bir taksit tutarı 43.100.063,08 TL'dir.",
+            "Vade tarihlerinde ödemede gecikilmesi halinde yasal faiz uygulanacaktır.",
+            "Taksitlerden herhangi birinin vadesinde ödenmemesi durumunda, kalan taksitlerin tamamı muaccel hale gelecektir.",
+            "Bu ödeme planı her iki tarafın hukuki sorumluluklarını ortadan kaldırmaz, sadece ödeme şeklini düzenler."
+        ],
+        "signatures": {
+            "bank_representative": "Ziraat Bankası Yetkili İmza",
+            "company_representative": "E.P.A Lojistik Yönetici - Eren ATEŞ"
+        }
+    }
+    
+    return payment_plan
+
 # ==================== INCOME ENDPOINTS ====================
 
 @api_router.post("/incomes", response_model=Income)
