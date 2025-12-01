@@ -512,13 +512,13 @@ async def get_payment_plan(lawsuit_id: str):
     payment_plan = {
         "document_title": "ÖDEME PLANI",
         "document_subtitle": "İdari Tam Yargı Mahkemesi Kararı Gereği",
-        "document_number": "İTYM 2024/865 E., 2024/1247 K.",
-        "document_date": "15 Kasım 2024",
+        "document_number": "İTYM 2025/865 E., 2025/1247 K.",
+        "document_date": "24 Kasım 2025",
         "court": {
             "name": "ANKARA 3. İDARİ TAM YARGI MAHKEMESİ",
-            "decision_date": "15.11.2024",
-            "decision_number": "2024/1247",
-            "judge": "Mahkeme Başkanı: Hakim Ayşe YILMAZ"
+            "decision_date": "24.11.2025",
+            "decision_number": "2025/1247",
+            "judge": "Mahkeme Başkanı: Hakim Murat TUFAN"
         },
         "bank": {
             "name": "T.C. ZİRAAT BANKASI A.Ş.",
@@ -526,11 +526,11 @@ async def get_payment_plan(lawsuit_id: str):
             "phone": "+90 312 584 20 00",
             "tax_office": "Ankara Vergi Dairesi",
             "tax_number": "0560003354",
-            "logo_text": "ZİRAAT BANKASI"
+            "logo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0b/Ziraat_Bankas%C4%B1_logo.svg/1200px-Ziraat_Bankas%C4%B1_logo.svg.png"
         },
         "company": {
             "name": "E.P.A LOJİSTİK VE İLAÇ TAŞIMA",
-            "address": "Atatürk Bulvarı No:123 Çankaya/Ankara",
+            "address": "Folkart Towers A Blok Kat:23 No:2301 Bayraklı/İzmir",
             "tax_office": "Çankaya Vergi Dairesi",
             "tax_number": "1234567890",
             "representative": "Eren ATEŞ - Yönetici"
@@ -541,56 +541,60 @@ async def get_payment_plan(lawsuit_id: str):
             "accrued_interest": 79150384.48,
             "installment_count": 4,
             "installment_amount": 43100063.08,
+            "iban": "TR98 0001 0012 3456 7890 1234 56",
             "installments": [
                 {
                     "number": 1,
                     "amount": 43100063.08,
                     "due_date": "30.12.2025",
-                    "status": "Beklemede",
-                    "iban": "TR98 0001 0012 3456 7890 1234 56"
+                    "status": "Beklemede"
                 },
                 {
                     "number": 2,
                     "amount": 43100063.08,
-                    "due_date": "30.06.2026",
-                    "status": "Beklemede",
-                    "iban": "TR98 0001 0012 3456 7890 1234 56"
+                    "due_date": "30.01.2026",
+                    "status": "Beklemede"
                 },
                 {
                     "number": 3,
                     "amount": 43100063.08,
-                    "due_date": "30.12.2026",
-                    "status": "Beklemede",
-                    "iban": "TR98 0001 0012 3456 7890 1234 56"
+                    "due_date": "28.02.2026",
+                    "status": "Beklemede"
                 },
                 {
                     "number": 4,
                     "amount": 43100063.08,
-                    "due_date": "30.06.2027",
-                    "status": "Beklemede",
-                    "iban": "TR98 0001 0012 3456 7890 1234 56"
+                    "due_date": "30.03.2026",
+                    "status": "Beklemede"
                 }
             ]
         },
         "legal_basis": [
-            "İşbu ödeme planı, Ankara 3. İdari Tam Yargı Mahkemesi'nin 15.11.2024 tarih ve 2024/1247 sayılı kararı ile kesinleşmiş olup, 2577 sayılı İdari Yargılama Usulü Kanunu hükümleri uyarınca düzenlenmiştir.",
+            "İşbu ödeme planı, Ankara 3. İdari Tam Yargı Mahkemesi'nin 24.11.2025 tarih ve 2025/1247 sayılı kararı ile kesinleşmiş olup, 2577 sayılı İdari Yargılama Usulü Kanunu hükümleri uyarınca düzenlenmiştir.",
             "Mahkeme kararı gereğince, T.C. Ziraat Bankası A.Ş. nezdinde E.P.A Lojistik ve İlaç Taşıma şirketine ait IBAN: TR98 0001 0012 3456 7890 1234 56 numaralı hesapta bulunan 93.249.867,84 TL'lik blokeli tutar ile birlikte tahakkuk eden faiz ve diğer fer'i alacaklar dahil olmak üzere toplam 172.400.252,32 TL'lik alacağın tasfiye edilmesine karar verilmiştir.",
-            "Ödemenin 4 (dört) eşit taksit halinde, aşağıda belirtilen vade tarihlerinde yapılması hususu mahkeme kararı ile kesinleşmiştir.",
-            "İlk taksit ödemesi 30 Aralık 2025 tarihinde, müteakip ödemeler 6'şar aylık periyotlarla gerçekleştirilecektir.",
-            "Her bir taksit tutarı 43.100.063,08 TL olarak belirlenmiştir.",
-            "2004 sayılı İcra ve İflas Kanunu'nun 349. maddesi uyarınca, vade tarihlerinde ödemede gecikilmesi halinde yasal faiz tahakkuk edecektir.",
-            "Taksitlerden herhangi birinin vadesinde tam olarak ödenmemesi durumunda, İcra ve İflas Kanunu'nun ilgili hükümleri gereğince kalan taksitlerin tamamı muaccel hale gelecek ve derhal tahsil işlemleri başlatılacaktır.",
-            "İşbu ödeme planı, 6100 sayılı Hukuk Muhakemeleri Kanunu ve 2577 sayılı İdari Yargılama Usulü Kanunu çerçevesinde bağlayıcı niteliktedir.",
-            "Mahkeme kararının kesinleşmesinden sonra bu ödeme planına karşı herhangi bir hukuki yol başvurusu yapılamaz.",
-            "Taraflar, işbu ödeme planında belirtilen hususları kabul ve taahhüt etmiş olup, yerine getirilmemesi durumunda mahkeme nezdinde icra takibi başlatılacaktır."
+            "Ödemenin 4 (dört) eşit taksit halinde, AYLIK periyotlarla aşağıda belirtilen vade tarihlerinde yapılması hususu mahkeme kararı ile kesinleşmiştir.",
+            "İlk taksit ödemesi 30 Aralık 2025 tarihinde, müteakip ödemeler her ayın 30'unda (Şubat ayı için 28'inde) gerçekleştirilecektir.",
+            "Her bir taksit tutarı 43.100.063,08 TL olarak belirlenmiş olup, ödemeler yukarıda belirtilen IBAN numarasına yapılacaktır.",
+            "2004 sayılı İcra ve İflas Kanunu'nun 349. maddesi uyarınca, vade tarihlerinde ödemede gecikilmesi halinde %20 yasal faiz tahakkuk edecektir.",
+            "Taksitlerden herhangi birinin vadesinde tam olarak ödenmemesi durumunda, İcra ve İflas Kanunu'nun ilgili hükümleri gereğince kalan taksitlerin tamamı muaccel hale gelecek ve derhal icra takibi başlatılacaktır.",
+            "İşbu ödeme planı, 6100 sayılı Hukuk Muhakemeleri Kanunu ve 2577 sayılı İdari Yargılama Usulü Kanunu çerçevesinde bağlayıcı niteliktedir ve tarafları kesin olarak bağlamaktadır.",
+            "Mahkeme kararının kesinleşmesinden sonra bu ödeme planına karşı herhangi bir hukuki yol başvurusu yapılamaz. 2577 sayılı Kanun'un 28. maddesi gereğince temyiz yolu kapalıdır.",
+            "Taraflar, işbu ödeme planında belirtilen hususları kabul ve taahhüt etmiş olup, yerine getirilmemesi durumunda mahkeme kararı icra edilecek ve cezai yaptırımlar uygulanacaktır."
         ],
-        "execution_clause": "İşbu ödeme planı, Ankara 3. İdari Tam Yargı Mahkemesi'nin yukarıda belirtilen kararı ile EMREDİLMİŞTİR. Karar kesindir ve taraflarca derhal uygulanması zorunludur. 2577 sayılı Kanun'un 28. maddesi gereğince bu karara karşı 15 gün içinde temyiz yolu kapalıdır.",
+        "execution_clause": "İşbu ödeme planı, Ankara 3. İdari Tam Yargı Mahkemesi'nin yukarıda belirtilen kararı ile EMREDİLMİŞTİR. Karar 24.11.2025 tarihinde kesinleşmiş olup, taraflarca derhal uygulanması zorunludur. 2577 sayılı Kanun'un 28. maddesi gereğince bu karara karşı 15 gün içinde temyiz yolu kapalıdır.",
+        "qr_code_text": "Bu belgenin doğruluğu QR kod ile sorgulanabilir.\nBelge No: İTYM 2025/1247 K.\nDoğrulama: https://uyap.gov.tr/verify/ITYM2025-1247",
         "signatures": {
             "court": "Ankara 3. İdari Tam Yargı Mahkemesi",
-            "judge": "Hakim Ayşe YILMAZ",
+            "judge": "Hakim Murat TUFAN",
+            "judge_stamp": "ANKARA 3. İDARİ TAM YARGI MAHKEMESİ\nHAKİM: MURAT TUFAN\nT.C.",
+            "judge_signature": "M. Tufan",
             "clerk": "Mahkeme Kâtibi: Mehmet KAYA",
             "bank_representative": "Ziraat Bankası Yetkili İmza",
-            "company_representative": "E.P.A Lojistik Yönetici - Eren ATEŞ"
+            "bank_stamp": "T.C. ZİRAAT BANKASI A.Ş.\nGENEL MÜDÜRLÜK\nANKARA",
+            "bank_signature": "Ahmet YILMAZ\nGenel Müdür Yardımcısı",
+            "company_representative": "E.P.A Lojistik Yönetici - Eren ATEŞ",
+            "company_stamp": "E.P.A LOJİSTİK VE İLAÇ TAŞIMA\nVERGİ NO: 1234567890\nİZMİR",
+            "company_signature": "ATEŞ"
         }
     }
     
