@@ -381,8 +381,9 @@ async def create_user(user_data: UserCreate, authorization: str = ""):
         raise HTTPException(status_code=400, detail="Kullanıcı adı veya email zaten kullanılıyor")
     
     # Validate role
-    if user_data.role not in ['admin', 'muhasebe', 'saha']:
-        raise HTTPException(status_code=400, detail="Geçersiz rol. Rol: admin, muhasebe veya saha olmalı")
+    valid_roles = ['admin', 'muhasebe', 'saha', 'avukat', 'on_muhasebe', 'genel_sekreter']
+    if user_data.role not in valid_roles:
+        raise HTTPException(status_code=400, detail=f"Geçersiz rol. Rol şunlardan biri olmalı: {', '.join(valid_roles)}")
     
     # Hash password
     password_hash = bcrypt.hashpw(user_data.password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
