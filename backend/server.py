@@ -309,21 +309,33 @@ class UserUpdate(BaseModel):
 
 @api_router.post("/auth/login", response_model=LoginResponse)
 async def login(request: LoginRequest):
-    # Hardcoded credentials
-    VALID_USERNAME = "epasoft"
-    VALID_PASSWORD = "Asedasw312."
+    # Find user in database
+    user = await db.users.find_one({"username": request.username}, {"_id": 0})
     
-    if request.username != VALID_USERNAME or request.password != VALID_PASSWORD:
+    if not user:
         raise HTTPException(status_code=401, detail="Kullanıcı adı veya şifre hatalı")
     
-    # Create JWT token
+    # Check if user is active
+    if not user.get('is_active', True):
+        raise HTTPException(status_code=401, detail="Hesap devre dışı bırakıldı")
+    
+    # Verify password
+    if not bcrypt.checkpw(request.password.encode('utf-8'), user['password_hash'].encode('utf-8')):
+        raise HTTPException(status_code=401, detail="Kullanıcı adı veya şifre hatalı")
+    
+    # Create JWT token with role
     token = jwt.encode(
-        {"username": request.username, "exp": datetime.now(timezone.utc).timestamp() + 86400 * 7},
+        {
+            "username": user['username'],
+            "user_id": user['id'],
+            "role": user['role'],
+            "exp": datetime.now(timezone.utc).timestamp() + 86400 * 7
+        },
         SECRET_KEY,
         algorithm=ALGORITHM
     )
     
-    return LoginResponse(token=token, username=request.username)
+    return LoginResponse(token=token, username=user['username'])
 
 # ==================== CUSTOMER ENDPOINTS ====================
 
