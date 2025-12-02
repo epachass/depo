@@ -504,6 +504,236 @@ async def print_invoice(invoice_id: str):
         "customer": customer
     }
 
+@api_router.get("/invoices/{invoice_id}/pdf")
+async def download_invoice_pdf(invoice_id: str):
+    """Faturayı PDF olarak indir"""
+    invoice = await db.invoices.find_one({"id": invoice_id}, {"_id": 0})
+    if not invoice:
+        raise HTTPException(status_code=404, detail="Fatura bulunamadı")
+    
+    customer = await db.customers.find_one({"id": invoice['customer_id']}, {"_id": 0})
+    if not customer:
+        raise HTTPException(status_code=404, detail="Müşteri bulunamadı")
+    
+    # Company info
+    company = {
+        "name": "E.P.A Lojistik ve İlaç Taşıma",
+        "address": "Folkart Towers A Blok Kat:23 No:2301 Bayraklı/İzmir",
+        "tax_office": "Çankaya Vergi Dairesi",
+        "tax_number": "1234567890",
+        "phone": "+90 312 123 45 67",
+        "email": "info@epalojistik.com"
+    }
+    
+    # Format currency
+    def format_currency(amount):
+        return f"₺{amount:,.2f}".replace(",", ".")
+    
+    # Generate HTML
+    html_content = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <style>
+            @page {{
+                size: A4;
+                margin: 1cm;
+            }}
+            body {{
+                font-family: Arial, sans-serif;
+                margin: 0;
+                padding: 20px;
+                font-size: 11pt;
+            }}
+            .header {{
+                background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+                color: white;
+                padding: 20px;
+                margin-bottom: 20px;
+                border-radius: 5px;
+            }}
+            .company-name {{
+                font-size: 20pt;
+                font-weight: bold;
+                margin-bottom: 5px;
+            }}
+            .company-info {{
+                font-size: 9pt;
+                line-height: 1.4;
+            }}
+            .invoice-title {{
+                text-align: center;
+                font-size: 18pt;
+                font-weight: bold;
+                margin: 20px 0;
+                color: #ea580c;
+            }}
+            .invoice-details {{
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 20px;
+            }}
+            .detail-box {{
+                width: 48%;
+                border: 2px solid #f97316;
+                padding: 15px;
+                border-radius: 5px;
+                background: #fff7ed;
+            }}
+            .detail-title {{
+                font-weight: bold;
+                color: #ea580c;
+                margin-bottom: 10px;
+                font-size: 12pt;
+            }}
+            .detail-line {{
+                margin: 5px 0;
+                font-size: 10pt;
+            }}
+            table {{
+                width: 100%;
+                border-collapse: collapse;
+                margin: 20px 0;
+            }}
+            th {{
+                background: #ea580c;
+                color: white;
+                padding: 10px;
+                text-align: left;
+                font-size: 10pt;
+            }}
+            td {{
+                padding: 8px;
+                border-bottom: 1px solid #fed7aa;
+                font-size: 10pt;
+            }}
+            tr:nth-child(even) {{
+                background: #fff7ed;
+            }}
+            .totals {{
+                margin-top: 20px;
+                float: right;
+                width: 300px;
+            }}
+            .total-row {{
+                display: flex;
+                justify-content: space-between;
+                padding: 8px;
+                font-size: 11pt;
+            }}
+            .total-row.grand-total {{
+                background: #ea580c;
+                color: white;
+                font-weight: bold;
+                font-size: 13pt;
+                margin-top: 5px;
+            }}
+            .footer {{
+                margin-top: 40px;
+                padding-top: 20px;
+                border-top: 2px solid #ea580c;
+                text-align: center;
+                font-size: 9pt;
+                color: #666;
+            }}
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <div class="company-name">{company['name']}</div>
+            <div class="company-info">
+                {company['address']}<br>
+                Tel: {company['phone']} | Email: {company['email']}<br>
+                Vergi Dairesi: {company['tax_office']} | Vergi No: {company['tax_number']}
+            </div>
+        </div>
+        
+        <div class="invoice-title">FATURA</div>
+        
+        <div class="invoice-details" style="overflow: auto;">
+            <div class="detail-box" style="float: left;">
+                <div class="detail-title">Müşteri Bilgileri</div>
+                <div class="detail-line"><strong>Firma:</strong> {customer['name']}</div>
+                <div class="detail-line"><strong>Adres:</strong> {customer.get('address', '-')}</div>
+                <div class="detail-line"><strong>Telefon:</strong> {customer.get('phone', '-')}</div>
+                <div class="detail-line"><strong>Vergi Dairesi:</strong> {customer.get('tax_office', '-')}</div>
+                <div class="detail-line"><strong>Vergi No:</strong> {customer.get('tax_number', '-')}</div>
+            </div>
+            
+            <div class="detail-box" style="float: right;">
+                <div class="detail-title">Fatura Bilgileri</div>
+                <div class="detail-line"><strong>Fatura No:</strong> {invoice['invoice_number']}</div>
+                <div class="detail-line"><strong>Tarih:</strong> {invoice['invoice_date']}</div>
+                <div class="detail-line"><strong>Vade Tarihi:</strong> {invoice['due_date']}</div>
+                <div class="detail-line"><strong>Durum:</strong> {invoice['status']}</div>
+            </div>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 50%;">Ürün/Hizmet</th>
+                    <th style="width: 10%; text-align: right;">Miktar</th>
+                    <th style="width: 15%; text-align: right;">Birim Fiyat</th>
+                    <th style="width: 15%; text-align: right;">Toplam</th>
+                </tr>
+            </thead>
+            <tbody>
+    """
+    
+    # Add items
+    for item in invoice['items']:
+        html_content += f"""
+                <tr>
+                    <td>{item['product_name']}</td>
+                    <td style="text-align: right;">{item['quantity']}</td>
+                    <td style="text-align: right;">{format_currency(item['unit_price'])}</td>
+                    <td style="text-align: right;">{format_currency(item['subtotal'])}</td>
+                </tr>
+        """
+    
+    html_content += f"""
+            </tbody>
+        </table>
+        
+        <div class="totals">
+            <div class="total-row">
+                <span>Ara Toplam:</span>
+                <span>{format_currency(invoice['subtotal'])}</span>
+            </div>
+            <div class="total-row">
+                <span>KDV ({invoice['vat_rate']}%):</span>
+                <span>{format_currency(invoice['vat_amount'])}</span>
+            </div>
+            <div class="total-row grand-total">
+                <span>GENEL TOPLAM:</span>
+                <span>{format_currency(invoice['total_amount'])}</span>
+            </div>
+        </div>
+        
+        <div class="footer" style="clear: both;">
+            <p>Bu fatura elektronik ortamda oluşturulmuştur.</p>
+            <p>E.P.A Lojistik ve İlaç Taşıma - © 2025</p>
+        </div>
+    </body>
+    </html>
+    """
+    
+    # Generate PDF
+    font_config = FontConfiguration()
+    pdf_bytes = HTML(string=html_content).write_pdf(font_config=font_config)
+    
+    # Return as downloadable file
+    filename = f"fatura_{invoice['invoice_number']}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}"
+        }
+    )
+
 @api_router.get("/lawsuits/{lawsuit_id}/payment-plan")
 async def get_payment_plan(lawsuit_id: str):
     lawsuit = await db.lawsuits.find_one({"id": lawsuit_id}, {"_id": 0})
