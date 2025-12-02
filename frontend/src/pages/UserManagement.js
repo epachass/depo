@@ -70,6 +70,8 @@ const UserManagement = () => {
           {
             full_name: formData.full_name,
             email: formData.email,
+            tc_kimlik_no: formData.tc_kimlik_no,
+            telefon: formData.telefon,
             role: formData.role
           },
           { headers: { Authorization: `Bearer ${token}` } }
