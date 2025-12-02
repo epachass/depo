@@ -128,6 +128,8 @@ const UserManagement = () => {
       email: user.email,
       password: '',
       full_name: user.full_name,
+      tc_kimlik_no: user.tc_kimlik_no || '',
+      telefon: user.telefon || '',
       role: user.role
     });
     setShowForm(true);
@@ -141,6 +143,8 @@ const UserManagement = () => {
       email: '',
       password: '',
       full_name: '',
+      tc_kimlik_no: '',
+      telefon: '',
       role: 'muhasebe'
     });
   };
