@@ -1492,6 +1492,8 @@ async def seed_admin_user():
         email="eren.ates@epalojistik.com",
         password_hash=password_hash,
         full_name="Eren ATEŞ",
+        tc_kimlik_no="22504437298",
+        telefon="+90 532 123 45 67",
         role="admin",
         is_active=True
     )
