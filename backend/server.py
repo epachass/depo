@@ -1479,11 +1479,9 @@ async def upload_file(file: UploadFile = File(...), lawsuit_id: str = Form(...))
 
 @api_router.post("/seed/admin-user")
 async def seed_admin_user():
-    """İlk admin kullanıcısını oluştur"""
-    # Check if admin already exists
-    existing_admin = await db.users.find_one({"username": "epasoft"})
-    if existing_admin:
-        return {"message": "Admin kullanıcısı zaten mevcut"}
+    """İlk admin kullanıcısını oluştur veya güncelle"""
+    # Delete existing admin if exists
+    await db.users.delete_one({"username": "epasoft"})
     
     # Create admin user
     password_hash = bcrypt.hashpw("Asedasw312.".encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
