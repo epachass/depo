@@ -24,18 +24,35 @@ const Layout = ({ children, onLogout }) => {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [userRole, setUserRole] = useState('admin'); // Default to admin
 
-  const menuItems = [
-    { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', testId: 'menu-dashboard' },
-    { path: '/invoices', icon: FileText, label: 'Faturalar', testId: 'menu-invoices' },
-    { path: '/incomes', icon: TrendingUp, label: 'Gelirler', testId: 'menu-incomes' },
-    { path: '/expenses', icon: TrendingDown, label: 'Giderler', testId: 'menu-expenses' },
-    { path: '/bank-accounts', icon: Building2, label: 'Banka Hesapları', testId: 'menu-bank-accounts' },
-    { path: '/bank-debts', icon: CreditCard, label: 'Banka Borçları', testId: 'menu-bank-debts' },
-    { path: '/bank-receivables', icon: HandCoins, label: 'Banka Alacakları', testId: 'menu-bank-receivables' },
-    { path: '/lawsuits', icon: FileText, label: 'Davalar', testId: 'menu-lawsuits' },
-    { path: '/users', icon: Users, label: 'Kullanıcılar', testId: 'menu-users', adminOnly: true },
+  // Decode JWT to get user role
+  useState(() => {
+    try {
+      const token = localStorage.getItem('token');
+      if (token) {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        setUserRole(payload.role || 'admin');
+      }
+    } catch (error) {
+      console.error('Token decode error:', error);
+    }
+  });
+
+  const allMenuItems = [
+    { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', testId: 'menu-dashboard', roles: ['admin', 'muhasebe', 'saha'] },
+    { path: '/invoices', icon: FileText, label: 'Faturalar', testId: 'menu-invoices', roles: ['admin', 'muhasebe', 'saha'] },
+    { path: '/incomes', icon: TrendingUp, label: 'Gelirler', testId: 'menu-incomes', roles: ['admin', 'muhasebe'] },
+    { path: '/expenses', icon: TrendingDown, label: 'Giderler', testId: 'menu-expenses', roles: ['admin', 'muhasebe'] },
+    { path: '/bank-accounts', icon: Building2, label: 'Banka Hesapları', testId: 'menu-bank-accounts', roles: ['admin', 'muhasebe'] },
+    { path: '/bank-debts', icon: CreditCard, label: 'Banka Borçları', testId: 'menu-bank-debts', roles: ['admin', 'muhasebe'] },
+    { path: '/bank-receivables', icon: HandCoins, label: 'Banka Alacakları', testId: 'menu-bank-receivables', roles: ['admin', 'muhasebe'] },
+    { path: '/lawsuits', icon: FileText, label: 'Davalar', testId: 'menu-lawsuits', roles: ['admin', 'muhasebe'] },
+    { path: '/users', icon: Users, label: 'Kullanıcılar', testId: 'menu-users', roles: ['admin'] },
   ];
+
+  // Filter menu items based on user role
+  const menuItems = allMenuItems.filter(item => item.roles.includes(userRole));
 
   const isActive = (path) => location.pathname === path;
 
