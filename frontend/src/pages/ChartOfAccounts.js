@@ -61,7 +61,7 @@ const ChartOfAccounts = () => {
     e.preventDefault();
     try {
       const token = localStorage.getItem('token');
-      await axios.post(`${API}/accounts`, formData, {
+      await axios.post(`${API}/api/accounts`, formData, {
         headers: { Authorization: `Bearer ${token}` }
       });
       alert('Hesap eklendi!');
