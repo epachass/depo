@@ -279,6 +279,32 @@ class LawsuitCreate(BaseModel):
     description: str
     notes: Optional[str] = None
 
+# User (Kullanıcı)
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    username: str
+    email: str
+    password_hash: str
+    full_name: str
+    role: str  # "admin", "muhasebe", "saha"
+    is_active: bool = True
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    created_by: Optional[str] = None
+
+class UserCreate(BaseModel):
+    username: str
+    email: str
+    password: str
+    full_name: str
+    role: str
+
+class UserUpdate(BaseModel):
+    full_name: Optional[str] = None
+    email: Optional[str] = None
+    role: Optional[str] = None
+    is_active: Optional[bool] = None
+
 # ==================== AUTHENTICATION ====================
 
 @api_router.post("/auth/login", response_model=LoginResponse)
