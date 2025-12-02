@@ -34,6 +34,7 @@ const Layout = ({ children, onLogout }) => {
     { path: '/bank-debts', icon: CreditCard, label: 'Banka Borçları', testId: 'menu-bank-debts' },
     { path: '/bank-receivables', icon: HandCoins, label: 'Banka Alacakları', testId: 'menu-bank-receivables' },
     { path: '/lawsuits', icon: FileText, label: 'Davalar', testId: 'menu-lawsuits' },
+    { path: '/users', icon: Users, label: 'Kullanıcılar', testId: 'menu-users', adminOnly: true },
   ];
 
   const isActive = (path) => location.pathname === path;
