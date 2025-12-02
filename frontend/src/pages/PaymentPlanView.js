@@ -4,7 +4,7 @@ import axios from 'axios';
 import { API } from '@/App';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Printer } from 'lucide-react';
+import { Printer, Download } from 'lucide-react';
 
 const PaymentPlanView = () => {
   const [searchParams] = useSearchParams();
