@@ -42,6 +42,7 @@ const Layout = ({ children, onLogout }) => {
 
   const allMenuItems = [
     { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', testId: 'menu-dashboard', roles: ['admin', 'muhasebe', 'on_muhasebe', 'genel_sekreter', 'avukat', 'saha'] },
+    { path: '/accounting', icon: Calculator, label: 'Muhasebe', testId: 'menu-accounting', roles: ['admin', 'muhasebe', 'genel_sekreter'] },
     { path: '/invoices', icon: FileText, label: 'Faturalar', testId: 'menu-invoices', roles: ['admin', 'muhasebe', 'on_muhasebe', 'genel_sekreter', 'avukat', 'saha'] },
     { path: '/incomes', icon: TrendingUp, label: 'Gelirler', testId: 'menu-incomes', roles: ['admin', 'muhasebe', 'on_muhasebe', 'genel_sekreter'] },
     { path: '/expenses', icon: TrendingDown, label: 'Giderler', testId: 'menu-expenses', roles: ['admin', 'muhasebe', 'on_muhasebe', 'genel_sekreter'] },
