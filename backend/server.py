@@ -674,247 +674,152 @@ async def download_payment_plan_pdf(lawsuit_id: str):
     if not lawsuit:
         raise HTTPException(status_code=404, detail="Dava bulunamadı")
     
-    # Payment plan data
-    payment_plan = {
-        "document_title": "ÖDEME PLANI",
-        "document_number": "İTYM 2025/865 E., 2025/1247 K.",
-        "document_date": "24 Kasım 2025",
-        "bank_name": "T.C. ZİRAAT BANKASI A.Ş.",
-        "company_name": "E.P.A LOJİSTİK VE İLAÇ TAŞIMA",
-        "total_amount": 172400252.32,
-        "installment_count": 4,
-        "installment_amount": 43100063.08,
-        "iban": "TR98 0001 0012 3456 7890 1234 56"
-    }
+    # Create PDF in memory
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(buffer, pagesize=A4, rightMargin=20*mm, leftMargin=20*mm, topMargin=15*mm, bottomMargin=15*mm)
     
+    # Styles
+    styles = getSampleStyleSheet()
+    title_style = ParagraphStyle('CustomTitle', parent=styles['Heading1'], fontSize=20, textColor=colors.HexColor('#7f1d1d'), alignment=TA_CENTER, spaceAfter=12)
+    header_style = ParagraphStyle('Header', parent=styles['Normal'], fontSize=12, textColor=colors.white, alignment=TA_CENTER)
+    normal_style = styles["Normal"]
+    
+    # Format currency
     def format_currency(amount):
         return f"₺{amount:,.2f}".replace(",", ".")
     
-    html_content = f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <meta charset="UTF-8">
-        <style>
-            @page {{
-                size: A4;
-                margin: 1.5cm;
-            }}
-            body {{
-                font-family: Arial, sans-serif;
-                margin: 0;
-                padding: 0;
-                font-size: 10pt;
-            }}
-            .header {{
-                background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
-                color: white;
-                padding: 20px;
-                text-align: center;
-                margin-bottom: 20px;
-            }}
-            .header h1 {{
-                margin: 0;
-                font-size: 18pt;
-            }}
-            .header p {{
-                margin: 5px 0;
-                font-size: 10pt;
-            }}
-            .document-title {{
-                text-align: center;
-                margin: 30px 0;
-            }}
-            .document-title h2 {{
-                color: #7f1d1d;
-                font-size: 20pt;
-                margin: 0;
-            }}
-            .document-title p {{
-                color: #991b1b;
-                font-size: 11pt;
-                margin: 5px 0;
-            }}
-            .info-box {{
-                border: 3px solid #b91c1c;
-                padding: 15px;
-                margin: 20px 0;
-                background: #fef2f2;
-            }}
-            .info-title {{
-                color: #7f1d1d;
-                font-weight: bold;
-                font-size: 12pt;
-                margin-bottom: 10px;
-                border-bottom: 2px solid #b91c1c;
-                padding-bottom: 5px;
-            }}
-            .info-line {{
-                margin: 8px 0;
-                font-size: 10pt;
-            }}
-            .amount-box {{
-                background: #059669;
-                color: white;
-                padding: 20px;
-                text-align: center;
-                font-size: 16pt;
-                font-weight: bold;
-                margin: 20px 0;
-                border-radius: 5px;
-            }}
-            table {{
-                width: 100%;
-                border-collapse: collapse;
-                margin: 20px 0;
-            }}
-            th {{
-                background: #b91c1c;
-                color: white;
-                padding: 12px;
-                text-align: left;
-                font-size: 11pt;
-            }}
-            td {{
-                padding: 10px;
-                border-bottom: 1px solid #fecaca;
-                font-size: 10pt;
-            }}
-            tr:nth-child(even) {{
-                background: #fef2f2;
-            }}
-            .footer {{
-                margin-top: 30px;
-                padding: 15px;
-                background: #f3f4f6;
-                border-top: 3px solid #b91c1c;
-                text-align: center;
-                font-size: 9pt;
-            }}
-            .stamp-area {{
-                margin: 30px 0;
-                text-align: center;
-                border: 2px dashed #b91c1c;
-                padding: 20px;
-                background: #fef2f2;
-            }}
-            .warning {{
-                background: #fef3c7;
-                border-left: 4px solid #f59e0b;
-                padding: 15px;
-                margin: 20px 0;
-                font-size: 9pt;
-            }}
-        </style>
-    </head>
-    <body>
-        <div class="header">
-            <h1>{payment_plan['bank_name']}</h1>
-            <p>Türkiye'nin Bankası</p>
-            <p><strong>Belge No:</strong> {payment_plan['document_number']}</p>
-            <p><strong>Tarih:</strong> {payment_plan['document_date']}</p>
-        </div>
-        
-        <div class="document-title">
-            <h2>⚖️ {payment_plan['document_title']}</h2>
-            <p>İdari Tam Yargı Mahkemesi Kararı Gereği</p>
-            <p style="color: #7f1d1d; font-weight: bold;">ANKARA 3. İDARİ TAM YARGI MAHKEMESİ</p>
-            <p>Karar Tarihi: 24.11.2025 | Karar No: 2025/1247</p>
-        </div>
-        
-        <div class="info-box">
-            <div class="info-title">ALACAKLI ŞİRKET BİLGİLERİ</div>
-            <div class="info-line"><strong>{payment_plan['company_name']}</strong></div>
-            <div class="info-line">Folkart Towers A Blok Kat:23 No:2301 Bayraklı/İzmir</div>
-            <div class="info-line">Vergi Dairesi: Çankaya Vergi Dairesi</div>
-            <div class="info-line">Vergi No: 1234567890</div>
-            <div class="info-line"><strong>Yetkili:</strong> Eren ATEŞ - Yönetici</div>
-        </div>
-        
-        <div class="amount-box">
-            TOPLAM ALACAK TUTARI<br>
-            {format_currency(payment_plan['total_amount'])}
-        </div>
-        
-        <div class="info-box">
-            <div class="info-title">TAKSİT PLANI</div>
-            <table>
-                <thead>
-                    <tr>
-                        <th>Taksit No</th>
-                        <th>Tutar</th>
-                        <th>Vade Tarihi</th>
-                        <th>IBAN</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <td>1. TAKSİT</td>
-                        <td>{format_currency(payment_plan['installment_amount'])}</td>
-                        <td>30.12.2025</td>
-                        <td>{payment_plan['iban']}</td>
-                    </tr>
-                    <tr>
-                        <td>2. TAKSİT</td>
-                        <td>{format_currency(payment_plan['installment_amount'])}</td>
-                        <td>30.01.2026</td>
-                        <td>{payment_plan['iban']}</td>
-                    </tr>
-                    <tr>
-                        <td>3. TAKSİT</td>
-                        <td>{format_currency(payment_plan['installment_amount'])}</td>
-                        <td>28.02.2026</td>
-                        <td>{payment_plan['iban']}</td>
-                    </tr>
-                    <tr>
-                        <td>4. TAKSİT</td>
-                        <td>{format_currency(payment_plan['installment_amount'])}</td>
-                        <td>30.03.2026</td>
-                        <td>{payment_plan['iban']}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-        
-        <div class="warning">
-            <strong>⚠️ MAHKEME KARARI - İCRA EMRİ</strong><br>
-            İşbu ödeme planı, Ankara 3. İdari Tam Yargı Mahkemesi'nin 24.11.2025 tarih ve 2025/1247 sayılı 
-            kararı ile EMREDİLMİŞTİR. Karar kesinleşmiş olup, taraflarca derhal uygulanması zorunludur. 
-            2577 sayılı Kanun'un 28. maddesi gereğince bu karara karşı temyiz yolu kapalıdır.
-        </div>
-        
-        <div class="info-box">
-            <div class="info-title">HUKUKİ DAYANAK</div>
-            <div class="info-line">
-                • 2577 sayılı İdari Yargılama Usulü Kanunu<br>
-                • 6100 sayılı Hukuk Muhakemeleri Kanunu<br>
-                • 2004 sayılı İcra ve İflas Kanunu (md. 349)<br>
-                • Mahkeme kararı kesin ve bağlayıcıdır<br>
-                • Vade tarihinde ödenmemesi halinde %20 yasal faiz tahakkuk edecektir
-            </div>
-        </div>
-        
-        <div class="stamp-area">
-            <strong>MAHKEME ONAYI</strong><br>
-            <p style="margin: 15px 0;">★ T.C. ★</p>
-            <p>ANKARA 3. İDARİ TAM YARGI MAHKEMESİ</p>
-            <p style="font-style: italic; margin: 10px 0;">Hakim: Murat TUFAN</p>
-            <p style="font-size: 8pt; color: #666;">Tarih: 24.11.2025</p>
-        </div>
-        
-        <div class="footer">
-            <p><strong>Bu belge Ankara 3. İdari Tam Yargı Mahkemesi kararı ile EMREDİLMİŞTİR.</strong></p>
-            <p>Elektronik ortamda oluşturulmuştur ve yasal olarak geçerlidir.</p>
-            <p>Belge Oluşturma Tarihi: {datetime.now(timezone.utc).strftime('%d.%m.%Y')}</p>
-            <p>T.C. Ziraat Bankası A.Ş. - Ankara 3. İdari Tam Yargı Mahkemesi Kararı</p>
-        </div>
-    </body>
-    </html>
-    """
+    story = []
     
-    # Generate PDF
-    font_config = FontConfiguration()
-    pdf_bytes = HTML(string=html_content).write_pdf(font_config=font_config)
+    # Header
+    header_data = [[
+        Paragraph("<b>T.C. ZİRAAT BANKASI A.Ş.</b><br/>Türkiye'nin Bankası<br/><b>Belge No:</b> İTYM 2025/865 E., 2025/1247 K.<br/><b>Tarih:</b> 24 Kasım 2025", header_style)
+    ]]
+    header_table = Table(header_data, colWidths=[170*mm])
+    header_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#b91c1c')),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, -1), 11),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+        ('TOPPADDING', (0, 0), (-1, -1), 12),
+    ]))
+    story.append(header_table)
+    story.append(Spacer(1, 10*mm))
+    
+    # Title
+    story.append(Paragraph("⚖️ ÖDEME PLANI", title_style))
+    story.append(Paragraph("İdari Tam Yargı Mahkemesi Kararı Gereği", ParagraphStyle('Subtitle', parent=normal_style, alignment=TA_CENTER, textColor=colors.HexColor('#991b1b'), fontSize=11)))
+    story.append(Paragraph("<b>ANKARA 3. İDARİ TAM YARGI MAHKEMESİ</b>", ParagraphStyle('Court', parent=normal_style, alignment=TA_CENTER, textColor=colors.HexColor('#7f1d1d'), fontSize=12)))
+    story.append(Paragraph("Karar Tarihi: 24.11.2025 | Karar No: 2025/1247", ParagraphStyle('Decision', parent=normal_style, alignment=TA_CENTER, fontSize=10)))
+    story.append(Spacer(1, 8*mm))
+    
+    # Company Info Box
+    company_data = [[Paragraph("<b>ALACAKLI ŞİRKET BİLGİLERİ</b>", normal_style)], 
+                    [Paragraph("<b>E.P.A LOJİSTİK VE İLAÇ TAŞIMA</b><br/>Folkart Towers A Blok Kat:23 No:2301 Bayraklı/İzmir<br/>Vergi Dairesi: Çankaya Vergi Dairesi | Vergi No: 1234567890<br/><b>Yetkili:</b> Eren ATEŞ - Yönetici", normal_style)]]
+    company_table = Table(company_data, colWidths=[170*mm])
+    company_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#fef2f2')),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.white),
+        ('BOX', (0, 0), (-1, -1), 3, colors.HexColor('#b91c1c')),
+        ('INNERGRID', (0, 0), (-1, -1), 1, colors.HexColor('#b91c1c')),
+        ('LEFTPADDING', (0, 0), (-1, -1), 10),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 10),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    story.append(company_table)
+    story.append(Spacer(1, 6*mm))
+    
+    # Total Amount Box
+    amount_data = [[Paragraph(f"<para align=center><b>TOPLAM ALACAK TUTARI</b><br/><font size=16>{format_currency(172400252.32)}</font></para>", normal_style)]]
+    amount_table = Table(amount_data, colWidths=[170*mm])
+    amount_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#059669')),
+        ('TEXTCOLOR', (0, 0), (-1, -1), colors.white),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('FONTNAME', (0, 0), (-1, -1), 'Helvetica-Bold'),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 15),
+        ('TOPPADDING', (0, 0), (-1, -1), 15),
+    ]))
+    story.append(amount_table)
+    story.append(Spacer(1, 6*mm))
+    
+    # Installment Plan Table
+    installments_data = [
+        ['Taksit No', 'Tutar', 'Vade Tarihi', 'IBAN'],
+        ['1. TAKSİT', format_currency(43100063.08), '30.12.2025', 'TR98 0001 0012 3456 7890 1234 56'],
+        ['2. TAKSİT', format_currency(43100063.08), '30.01.2026', 'TR98 0001 0012 3456 7890 1234 56'],
+        ['3. TAKSİT', format_currency(43100063.08), '28.02.2026', 'TR98 0001 0012 3456 7890 1234 56'],
+        ['4. TAKSİT', format_currency(43100063.08), '30.03.2026', 'TR98 0001 0012 3456 7890 1234 56'],
+    ]
+    installments_table = Table(installments_data, colWidths=[30*mm, 40*mm, 30*mm, 70*mm])
+    installments_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#b91c1c')),
+        ('TEXTCOLOR', (0, 0), (-1, 0), colors.white),
+        ('ALIGN', (0, 0), (-1, 0), 'LEFT'),
+        ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+        ('FONTSIZE', (0, 0), (-1, 0), 10),
+        ('BACKGROUND', (0, 1), (-1, -1), colors.white),
+        ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#fef2f2')]),
+        ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#fecaca')),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    story.append(installments_table)
+    story.append(Spacer(1, 6*mm))
+    
+    # Warning Box
+    warning_data = [[Paragraph("<b>⚠️ MAHKEME KARARI - İCRA EMRİ</b><br/>İşbu ödeme planı, Ankara 3. İdari Tam Yargı Mahkemesi'nin 24.11.2025 tarih ve 2025/1247 sayılı kararı ile EMREDİLMİŞTİR. Karar kesinleşmiş olup, taraflarca derhal uygulanması zorunludur. 2577 sayılı Kanun'un 28. maddesi gereğince bu karara karşı temyiz yolu kapalıdır.", normal_style)]]
+    warning_table = Table(warning_data, colWidths=[170*mm])
+    warning_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#fef3c7')),
+        ('LEFTPADDING', (0, 0), (-1, -1), 10),
+        ('RIGHTPADDING', (0, 0), (-1, -1), 10),
+        ('TOPPADDING', (0, 0), (-1, -1), 10),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 10),
+        ('BOX', (0, 0), (-1, -1), 4, colors.HexColor('#f59e0b')),
+    ]))
+    story.append(warning_table)
+    story.append(Spacer(1, 6*mm))
+    
+    # Legal Basis
+    legal_data = [[Paragraph("<b>HUKUKİ DAYANAK</b>", normal_style)],
+                  [Paragraph("• 2577 sayılı İdari Yargılama Usulü Kanunu<br/>• 6100 sayılı Hukuk Muhakemeleri Kanunu<br/>• 2004 sayılı İcra ve İflas Kanunu (md. 349)<br/>• Mahkeme kararı kesin ve bağlayıcıdır<br/>• Vade tarihinde ödenmemesi halinde %20 yasal faiz tahakkuk edecektir", normal_style)]]
+    legal_table = Table(legal_data, colWidths=[170*mm])
+    legal_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#fef2f2')),
+        ('BOX', (0, 0), (-1, -1), 2, colors.HexColor('#b91c1c')),
+        ('INNERGRID', (0, 0), (-1, -1), 1, colors.HexColor('#b91c1c')),
+        ('LEFTPADDING', (0, 0), (-1, -1), 10),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    story.append(legal_table)
+    story.append(Spacer(1, 8*mm))
+    
+    # Stamp Area
+    stamp_data = [[Paragraph("<para align=center><b>MAHKEME ONAYI</b><br/><br/>★ T.C. ★<br/>ANKARA 3. İDARİ TAM YARGI MAHKEMESİ<br/><i>Hakim: Murat TUFAN</i><br/><br/>Tarih: 24.11.2025</para>", normal_style)]]
+    stamp_table = Table(stamp_data, colWidths=[170*mm])
+    stamp_table.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), colors.HexColor('#fef2f2')),
+        ('BOX', (0, 0), (-1, -1), 2, colors.HexColor('#b91c1c')),
+        ('LINESTYLE', (0, 0), (-1, -1), 'DASHED'),
+        ('ALIGN', (0, 0), (-1, -1), 'CENTER'),
+        ('TOPPADDING', (0, 0), (-1, -1), 15),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 15),
+    ]))
+    story.append(stamp_table)
+    story.append(Spacer(1, 8*mm))
+    
+    # Footer
+    footer_text = Paragraph(f"<para align=center><b>Bu belge Ankara 3. İdari Tam Yargı Mahkemesi kararı ile EMREDİLMİŞTİR.</b><br/>Elektronik ortamda oluşturulmuştur ve yasal olarak geçerlidir.<br/>Belge Oluşturma Tarihi: {datetime.now(timezone.utc).strftime('%d.%m.%Y')}<br/>T.C. Ziraat Bankası A.Ş. - Ankara 3. İdari Tam Yargı Mahkemesi Kararı</para>", ParagraphStyle('Footer', parent=normal_style, fontSize=8, textColor=colors.gray))
+    story.append(footer_text)
+    
+    # Build PDF
+    doc.build(story)
+    pdf_bytes = buffer.getvalue()
+    buffer.close()
     
     # Return as downloadable file
     filename = f"odeme_plani_{lawsuit['case_number']}.pdf"
