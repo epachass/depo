@@ -419,6 +419,15 @@ const InvoiceManagement = ({ onLogout }) => {
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => window.open(`${API}/invoices/${invoice.id}/pdf`, '_blank')}
+                            title="PDF İndir"
+                            className="text-orange-600 hover:text-orange-700"
+                          >
+                            <Download className="w-4 h-4" />
+                          </Button>
                         </TableCell>
                       </TableRow>
                     ))}
