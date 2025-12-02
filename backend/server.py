@@ -421,15 +421,29 @@ async def login(request: LoginRequest):
     # Find user in database
     user = await db.users.find_one({"username": request.username}, {"_id": 0})
     
+    print(f"DEBUG: Login attempt for username: {request.username}")
+    print(f"DEBUG: User found: {user is not None}")
+    
     if not user:
+        print(f"DEBUG: User not found")
         raise HTTPException(status_code=401, detail="Kullanıcı adı veya şifre hatalı")
+    
+    print(f"DEBUG: User role: {user.get('role')}")
+    print(f"DEBUG: User is_active: {user.get('is_active')}")
     
     # Check if user is active
     if not user.get('is_active', True):
+        print(f"DEBUG: User not active")
         raise HTTPException(status_code=401, detail="Hesap devre dışı bırakıldı")
     
     # Verify password
-    if not bcrypt.checkpw(request.password.encode('utf-8'), user['password_hash'].encode('utf-8')):
+    print(f"DEBUG: Password length: {len(request.password)}")
+    print(f"DEBUG: Hash length: {len(user.get('password_hash', ''))}")
+    password_match = bcrypt.checkpw(request.password.encode('utf-8'), user['password_hash'].encode('utf-8'))
+    print(f"DEBUG: Password match: {password_match}")
+    
+    if not password_match:
+        print(f"DEBUG: Password does not match")
         raise HTTPException(status_code=401, detail="Kullanıcı adı veya şifre hatalı")
     
     # Create JWT token with role
