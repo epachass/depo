@@ -114,71 +114,94 @@ const Layout = ({ children, onLogout }) => {
       </div>
 
       {/* Sidebar */}
-      <aside
-        className={`fixed top-0 left-0 h-full w-64 bg-white shadow-2xl border-r border-gray-200 z-40 transition-transform duration-300 ${
+      <aside 
+        className={`fixed left-0 top-0 h-full w-72 bg-gradient-to-b from-gray-900 via-gray-800 to-gray-900 shadow-2xl transform transition-transform duration-300 z-50 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        {/* Logo */}
-        <div className="p-6 border-b border-gray-200">
+        {/* Logo Area */}
+        <div className="p-6 border-b border-gray-700">
           <div className="flex items-center space-x-3">
-            <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-xl flex items-center justify-center shadow-lg">
-              <Pill className="w-6 h-6 text-white" />
+            <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-orange-600 rounded-lg flex items-center justify-center shadow-lg">
+              <span className="text-white font-bold text-xl">EPA</span>
             </div>
             <div>
-              <h1 className="text-lg font-bold gradient-text">E.P.A Lojistik</h1>
-              <p className="text-xs text-gray-500">Yönetim Sistemi</p>
+              <h1 className="text-xl font-bold text-white">E.P.A Lojistik</h1>
+              <p className="text-xs text-gray-400 mt-0.5">İlaç Taşıma & Yönetim</p>
             </div>
           </div>
         </div>
-
-        {/* Menu */}
-        <nav className="p-4 space-y-2">
-          {menuItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                data-testid={item.testId}
-                onClick={() => setSidebarOpen(false)}
-                className={`flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${
-                  isActive(item.path)
-                    ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-md'
-                    : 'text-gray-700 hover:bg-orange-50 hover:text-orange-600'
-                }`}
-              >
-                <Icon className="w-5 h-5" />
-                <span className="font-medium">{item.label}</span>
-              </Link>
-            );
-          })}
+        
+        {/* Navigation */}
+        <nav className="p-4 space-y-6 overflow-y-auto h-[calc(100vh-180px)]">
+          {menuGroups.map((group, groupIndex) => (
+            group.items.length > 0 && (
+              <div key={groupIndex}>
+                <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3 px-3">
+                  {group.title}
+                </h3>
+                <div className="space-y-1">
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    const active = isActive(item.path);
+                    return (
+                      <button
+                        key={item.path}
+                        onClick={() => {
+                          navigate(item.path);
+                          setSidebarOpen(false);
+                        }}
+                        className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group ${
+                          active
+                            ? 'bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-lg shadow-orange-500/50'
+                            : 'text-gray-300 hover:bg-gray-800 hover:text-white'
+                        }`}
+                        data-testid={item.testId}
+                      >
+                        <Icon className={`w-5 h-5 ${active ? 'text-white' : 'text-gray-400 group-hover:text-orange-400'}`} />
+                        <span className="font-medium text-sm">{item.label}</span>
+                        {active && (
+                          <div className="ml-auto w-2 h-2 bg-white rounded-full"></div>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )
+          ))}
         </nav>
 
         {/* Export Button */}
-        <div className="p-4 border-t border-gray-200 absolute bottom-20 left-0 right-0">
-          <Button
+        <div className="absolute bottom-16 left-0 right-0 p-4 border-t border-gray-700">
+          <button
             data-testid="export-excel-button"
             onClick={handleExportExcel}
-            variant="outline"
-            className="w-full justify-start text-left border-green-200 hover:bg-green-50 hover:text-green-600"
+            className="w-full flex items-center space-x-3 px-4 py-2.5 text-green-400 hover:bg-green-900/20 hover:text-green-300 rounded-lg transition-all duration-200 group"
           >
-            <Download className="w-4 h-4 mr-2" />
-            Excel Raporu İndir
-          </Button>
+            <Download className="w-5 h-5" />
+            <span className="font-medium text-sm">Excel Raporu İndir</span>
+          </button>
         </div>
 
-        {/* Logout */}
-        <div className="p-4 border-t border-gray-200 absolute bottom-0 left-0 right-0">
-          <Button
-            data-testid="logout-button"
+        {/* User Profile & Logout */}
+        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-700 bg-gray-900">
+          <div className="flex items-center space-x-3 px-3 py-2 mb-2">
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+              <span className="text-white font-bold text-sm">EA</span>
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-medium text-white">Eren ATEŞ</p>
+              <p className="text-xs text-gray-400">Admin</p>
+            </div>
+          </div>
+          <button
             onClick={onLogout}
-            variant="outline"
-            className="w-full justify-start text-left border-red-200 hover:bg-red-50 hover:text-red-600"
+            className="w-full flex items-center space-x-3 px-4 py-2.5 text-red-400 hover:bg-red-900/20 hover:text-red-300 rounded-lg transition-all duration-200 group"
           >
-            <LogOut className="w-4 h-4 mr-2" />
-            Çıkış Yap
-          </Button>
+            <LogOut className="w-5 h-5" />
+            <span className="font-medium text-sm">Çıkış Yap</span>
+          </button>
         </div>
       </aside>
 
