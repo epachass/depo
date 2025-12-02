@@ -1701,6 +1701,302 @@ async def seed_initial_data():
         "products_added": product_count
     }
 
+# ==================== ACCOUNTING - HESAP PLANI (CHART OF ACCOUNTS) ====================
+
+@api_router.post("/seed/chart-of-accounts")
+async def seed_chart_of_accounts():
+    """Türk Tek Düzen Hesap Planını oluştur"""
+    existing = await db.accounts.count_documents({})
+    if existing > 0:
+        return {"message": "Hesap planı zaten mevcut", "count": existing}
+    
+    # Tek Düzen Hesap Planı - Ana Hesaplar
+    accounts = [
+        # 1. DÖNEN VARLIKLAR (100-199)
+        {"account_code": "100", "account_name": "Kasa", "account_type": "Varlıklar", "parent_code": None, "level": 1},
+        {"account_code": "102", "account_name": "Bankalar", "account_type": "Varlıklar", "parent_code": None, "level": 1},
+        {"account_code": "120", "account_name": "Alıcılar", "account_type": "Varlıklar", "parent_code": None, "level": 1},
+        {"account_code": "121", "account_name": "Alacak Senetleri", "account_type": "Varlıklar", "parent_code": None, "level": 1},
+        {"account_code": "131", "account_name": "Diğer Ticari Alacaklar", "account_type": "Varlıklar", "parent_code": None, "level": 1},
+        {"account_code": "153", "account_name": "Ticari Mallar", "account_type": "Varlıklar", "parent_code": None, "level": 1},
+        {"account_code": "191", "account_name": "İndirilecek KDV", "account_type": "Varlıklar", "parent_code": None, "level": 1},
+        
+        # 2. DURAN VARLIKLAR (200-299)
+        {"account_code": "250", "account_name": "Arazi ve Arsalar", "account_type": "Varlıklar", "parent_code": None, "level": 1},
+        {"account_code": "251", "account_name": "Yeraltı ve Yerüstü Düzenleri", "account_type": "Varlıklar", "parent_code": None, "level": 1},
+        {"account_code": "252", "account_name": "Binalar", "account_type": "Varlıklar", "parent_code": None, "level": 1},
+        {"account_code": "253", "account_name": "Tesis, Makine ve Cihazlar", "account_type": "Varlıklar", "parent_code": None, "level": 1},
+        {"account_code": "254", "account_name": "Taşıtlar", "account_type": "Varlıklar", "parent_code": None, "level": 1},
+        {"account_code": "255", "account_name": "Demirbaşlar", "account_type": "Varlıklar", "parent_code": None, "level": 1},
+        {"account_code": "257", "account_name": "Diğer Maddi Duran Varlıklar", "account_type": "Varlıklar", "parent_code": None, "level": 1},
+        
+        # 3. KISA VADELİ YABANCI KAYNAKLAR (300-399)
+        {"account_code": "300", "account_name": "Banka Kredileri", "account_type": "Yükümlülükler", "parent_code": None, "level": 1},
+        {"account_code": "320", "account_name": "Satıcılar", "account_type": "Yükümlülükler", "parent_code": None, "level": 1},
+        {"account_code": "321", "account_name": "Borç Senetleri", "account_type": "Yükümlülükler", "parent_code": None, "level": 1},
+        {"account_code": "331", "account_name": "Diğer Ticari Borçlar", "account_type": "Yükümlülükler", "parent_code": None, "level": 1},
+        {"account_code": "360", "account_name": "Ödenecek Vergi ve Fonlar", "account_type": "Yükümlülükler", "parent_code": None, "level": 1},
+        {"account_code": "361", "account_name": "Ödenecek Sosyal Güvenlik Kesintileri", "account_type": "Yükümlülükler", "parent_code": None, "level": 1},
+        {"account_code": "391", "account_name": "Hesaplanan KDV", "account_type": "Yükümlülükler", "parent_code": None, "level": 1},
+        
+        # 4. UZUN VADELİ YABANCI KAYNAKLAR (400-499)
+        {"account_code": "400", "account_name": "Uzun Vadeli Banka Kredileri", "account_type": "Yükümlülükler", "parent_code": None, "level": 1},
+        
+        # 5. ÖZKAYNAKLAR (500-599)
+        {"account_code": "500", "account_name": "Sermaye", "account_type": "Özkaynak", "parent_code": None, "level": 1},
+        {"account_code": "540", "account_name": "Yasal Yedekler", "account_type": "Özkaynak", "parent_code": None, "level": 1},
+        {"account_code": "570", "account_name": "Geçmiş Yıl Karları", "account_type": "Özkaynak", "parent_code": None, "level": 1},
+        {"account_code": "580", "account_name": "Geçmiş Yıl Zararları", "account_type": "Özkaynak", "parent_code": None, "level": 1},
+        {"account_code": "590", "account_name": "Dönem Net Karı", "account_type": "Özkaynak", "parent_code": None, "level": 1},
+        {"account_code": "591", "account_name": "Dönem Net Zararı", "account_type": "Özkaynak", "parent_code": None, "level": 1},
+        
+        # 6. GELİR HESAPLARI (600-699)
+        {"account_code": "600", "account_name": "Yurt İçi Satışlar", "account_type": "Gelirler", "parent_code": None, "level": 1},
+        {"account_code": "601", "account_name": "Yurt Dışı Satışlar", "account_type": "Gelirler", "parent_code": None, "level": 1},
+        {"account_code": "610", "account_name": "Hizmet Satışları", "account_type": "Gelirler", "parent_code": None, "level": 1},
+        {"account_code": "646", "account_name": "Konusu Kalmayan Karşılıklar", "account_type": "Gelirler", "parent_code": None, "level": 1},
+        {"account_code": "649", "account_name": "Diğer Olağan Gelir ve Karlar", "account_type": "Gelirler", "parent_code": None, "level": 1},
+        
+        # 7. GİDER HESAPLARI (700-799)
+        {"account_code": "710", "account_name": "Direkt İlk Madde ve Malzeme Giderleri", "account_type": "Giderler", "parent_code": None, "level": 1},
+        {"account_code": "720", "account_name": "Direkt İşçilik Giderleri", "account_type": "Giderler", "parent_code": None, "level": 1},
+        {"account_code": "730", "account_name": "Genel Üretim Giderleri", "account_type": "Giderler", "parent_code": None, "level": 1},
+        {"account_code": "750", "account_name": "Araştırma ve Geliştirme Giderleri", "account_type": "Giderler", "parent_code": None, "level": 1},
+        {"account_code": "760", "account_name": "Pazarlama Satış ve Dağıtım Giderleri", "account_type": "Giderler", "parent_code": None, "level": 1},
+        {"account_code": "770", "account_name": "Genel Yönetim Giderleri", "account_type": "Giderler", "parent_code": None, "level": 1},
+        {"account_code": "780", "account_name": "Finansman Giderleri", "account_type": "Giderler", "parent_code": None, "level": 1},
+    ]
+    
+    for acc_data in accounts:
+        acc = Account(**acc_data)
+        await db.accounts.insert_one(acc.model_dump())
+    
+    return {"message": "Hesap planı oluşturuldu", "count": len(accounts)}
+
+@api_router.get("/accounts")
+async def get_accounts():
+    """Tüm hesapları listele"""
+    accounts = await db.accounts.find({}, {"_id": 0}).sort("account_code", 1).to_list(10000)
+    return accounts
+
+@api_router.post("/accounts", response_model=Account)
+async def create_account(account_data: AccountCreate):
+    """Yeni hesap ekle"""
+    # Check if account code exists
+    existing = await db.accounts.find_one({"account_code": account_data.account_code})
+    if existing:
+        raise HTTPException(status_code=400, detail="Bu hesap kodu zaten mevcut")
+    
+    account = Account(**account_data.model_dump())
+    await db.accounts.insert_one(account.model_dump())
+    return account
+
+@api_router.get("/accounts/{account_code}")
+async def get_account(account_code: str):
+    """Hesap detayı"""
+    account = await db.accounts.find_one({"account_code": account_code}, {"_id": 0})
+    if not account:
+        raise HTTPException(status_code=404, detail="Hesap bulunamadı")
+    return account
+
+# ==================== JOURNAL ENTRIES (YEVMİYE KAYITLARI) ====================
+
+@api_router.post("/journal-entries", response_model=JournalEntry)
+async def create_journal_entry(entry_data: JournalEntryCreate, authorization: str = ""):
+    """Yeni yevmiye kaydı oluştur"""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Token gerekli")
+    
+    token = authorization.split(" ")[1]
+    payload = verify_token(token)
+    
+    # Validate balanced entry
+    total_debit = sum([line.get('debit', 0) for line in entry_data.lines])
+    total_credit = sum([line.get('credit', 0) for line in entry_data.lines])
+    
+    if abs(total_debit - total_credit) > 0.01:  # Allow small rounding differences
+        raise HTTPException(status_code=400, detail=f"Borç ({total_debit}) ve Alacak ({total_credit}) eşit olmalı")
+    
+    # Generate entry number
+    count = await db.journal_entries.count_documents({})
+    entry_number = f"YEV-{datetime.now().year}-{count + 1:05d}"
+    
+    entry = JournalEntry(
+        entry_number=entry_number,
+        entry_date=entry_data.entry_date,
+        description=entry_data.description,
+        reference_type=entry_data.reference_type,
+        reference_id=entry_data.reference_id,
+        lines=entry_data.lines,
+        total_debit=total_debit,
+        total_credit=total_credit,
+        created_by=payload['username']
+    )
+    
+    await db.journal_entries.insert_one(entry.model_dump())
+    return entry
+
+@api_router.get("/journal-entries")
+async def get_journal_entries(
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None,
+    limit: int = 100
+):
+    """Yevmiye kayıtlarını listele"""
+    query = {}
+    
+    if start_date:
+        query['entry_date'] = {'$gte': start_date}
+    if end_date:
+        if 'entry_date' in query:
+            query['entry_date']['$lte'] = end_date
+        else:
+            query['entry_date'] = {'$lte': end_date}
+    
+    entries = await db.journal_entries.find(query, {"_id": 0}).sort("entry_date", -1).limit(limit).to_list(limit)
+    return entries
+
+@api_router.get("/journal-entries/{entry_id}")
+async def get_journal_entry(entry_id: str):
+    """Yevmiye kaydı detayı"""
+    entry = await db.journal_entries.find_one({"id": entry_id}, {"_id": 0})
+    if not entry:
+        raise HTTPException(status_code=404, detail="Kayıt bulunamadı")
+    return entry
+
+# ==================== REPORTS (RAPORLAR) ====================
+
+@api_router.get("/reports/trial-balance")
+async def get_trial_balance(
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None
+):
+    """Mizan raporu"""
+    # Get all journal entries within date range
+    query = {}
+    if start_date:
+        query['entry_date'] = {'$gte': start_date}
+    if end_date:
+        if 'entry_date' in query:
+            query['entry_date']['$lte'] = end_date
+        else:
+            query['entry_date'] = {'$lte': end_date}
+    
+    entries = await db.journal_entries.find(query, {"_id": 0}).to_list(10000)
+    
+    # Calculate balance for each account
+    account_balances = {}
+    
+    for entry in entries:
+        for line in entry['lines']:
+            account_code = line['account_code']
+            debit = line.get('debit', 0)
+            credit = line.get('credit', 0)
+            
+            if account_code not in account_balances:
+                account_balances[account_code] = {
+                    'account_code': account_code,
+                    'total_debit': 0,
+                    'total_credit': 0,
+                    'balance': 0
+                }
+            
+            account_balances[account_code]['total_debit'] += debit
+            account_balances[account_code]['total_credit'] += credit
+            account_balances[account_code]['balance'] = (
+                account_balances[account_code]['total_debit'] - 
+                account_balances[account_code]['total_credit']
+            )
+    
+    # Get account names
+    accounts = await db.accounts.find({}, {"_id": 0}).to_list(10000)
+    account_map = {acc['account_code']: acc['account_name'] for acc in accounts}
+    
+    # Add account names to balances
+    result = []
+    for code, balance in account_balances.items():
+        balance['account_name'] = account_map.get(code, 'Bilinmeyen Hesap')
+        result.append(balance)
+    
+    # Sort by account code
+    result.sort(key=lambda x: x['account_code'])
+    
+    return result
+
+@api_router.get("/reports/balance-sheet")
+async def get_balance_sheet(date: Optional[str] = None):
+    """Bilanço raporu"""
+    # Get trial balance up to date
+    trial_balance = await get_trial_balance(end_date=date)
+    
+    assets = []
+    liabilities = []
+    equity = []
+    
+    # Get account types
+    accounts = await db.accounts.find({}, {"_id": 0}).to_list(10000)
+    account_types = {acc['account_code']: acc['account_type'] for acc in accounts}
+    
+    for item in trial_balance:
+        account_type = account_types.get(item['account_code'], '')
+        
+        if account_type == 'Varlıklar':
+            assets.append(item)
+        elif account_type == 'Yükümlülükler':
+            liabilities.append(item)
+        elif account_type == 'Özkaynak':
+            equity.append(item)
+    
+    total_assets = sum([item['balance'] for item in assets])
+    total_liabilities = sum([abs(item['balance']) for item in liabilities])
+    total_equity = sum([abs(item['balance']) for item in equity])
+    
+    return {
+        "assets": assets,
+        "liabilities": liabilities,
+        "equity": equity,
+        "total_assets": total_assets,
+        "total_liabilities": total_liabilities,
+        "total_equity": total_equity,
+        "balance_check": abs(total_assets - (total_liabilities + total_equity)) < 0.01
+    }
+
+@api_router.get("/reports/income-statement")
+async def get_income_statement(
+    start_date: Optional[str] = None,
+    end_date: Optional[str] = None
+):
+    """Gelir tablosu"""
+    # Get trial balance for period
+    trial_balance = await get_trial_balance(start_date=start_date, end_date=end_date)
+    
+    revenues = []
+    expenses = []
+    
+    # Get account types
+    accounts = await db.accounts.find({}, {"_id": 0}).to_list(10000)
+    account_types = {acc['account_code']: acc['account_type'] for acc in accounts}
+    
+    for item in trial_balance:
+        account_type = account_types.get(item['account_code'], '')
+        
+        if account_type == 'Gelirler':
+            revenues.append(item)
+        elif account_type == 'Giderler':
+            expenses.append(item)
+    
+    total_revenues = sum([abs(item['balance']) for item in revenues])
+    total_expenses = sum([item['balance'] for item in expenses])
+    net_income = total_revenues - total_expenses
+    
+    return {
+        "revenues": revenues,
+        "expenses": expenses,
+        "total_revenues": total_revenues,
+        "total_expenses": total_expenses,
+        "net_income": net_income
+    }
+
 # ==================== STATISTICS ====================
 
 @api_router.get("/statistics")
