@@ -85,7 +85,7 @@ const JournalEntries = () => {
 
     try {
       const token = localStorage.getItem('token');
-      await axios.post(`${API}/journal-entries`, formData, {
+      await axios.post(`${API}/api/journal-entries`, formData, {
         headers: { Authorization: `Bearer ${token}` }
       });
       alert('Yevmiye kaydı oluşturuldu!');
