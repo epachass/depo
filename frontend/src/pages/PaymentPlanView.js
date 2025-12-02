@@ -20,7 +20,7 @@ const PaymentPlanView = () => {
 
   const fetchPaymentPlan = async () => {
     try {
-      const response = await axios.get(`${API}/lawsuits/${lawsuitId}/payment-plan`);
+      const response = await axios.get(`${API}/api/lawsuits/${lawsuitId}/payment-plan`);
       setPaymentPlan(response.data);
     } catch (error) {
       console.error('Error fetching payment plan:', error);

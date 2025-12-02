@@ -34,7 +34,7 @@ const BankDebtsManagement = ({ onLogout }) => {
 
   const fetchDebts = async () => {
     try {
-      const response = await axios.get(`${API}/bank-debts`);
+      const response = await axios.get(`${API}/api/bank-debts`);
       setDebts(response.data);
     } catch (error) {
       toast.error('Borçlar yüklenirken hata oluştu');
@@ -47,10 +47,10 @@ const BankDebtsManagement = ({ onLogout }) => {
     e.preventDefault();
     try {
       if (editingDebt) {
-        await axios.put(`${API}/bank-debts/${editingDebt.id}`, formData);
+        await axios.put(`${API}/api/bank-debts/${editingDebt.id}`, formData);
         toast.success('Borç güncellendi');
       } else {
-        await axios.post(`${API}/bank-debts`, formData);
+        await axios.post(`${API}/api/bank-debts`, formData);
         toast.success('Borç eklendi');
       }
       fetchDebts();
@@ -64,7 +64,7 @@ const BankDebtsManagement = ({ onLogout }) => {
   const handleDelete = async (id) => {
     if (window.confirm('Bu borç kaydını silmek istediğinize emin misiniz?')) {
       try {
-        await axios.delete(`${API}/bank-debts/${id}`);
+        await axios.delete(`${API}/api/bank-debts/${id}`);
         toast.success('Borç silindi');
         fetchDebts();
       } catch (error) {

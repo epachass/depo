@@ -34,9 +34,9 @@ const InvoiceManagement = ({ onLogout }) => {
   const fetchData = async () => {
     try {
       const [invoicesRes, customersRes, productsRes] = await Promise.all([
-        axios.get(`${API}/invoices`),
-        axios.get(`${API}/customers`),
-        axios.get(`${API}/products`)
+        axios.get(`${API}/api/invoices`),
+        axios.get(`${API}/api/customers`),
+        axios.get(`${API}/api/products`)
       ]);
       setInvoices(invoicesRes.data);
       setCustomers(customersRes.data);
@@ -97,7 +97,7 @@ const InvoiceManagement = ({ onLogout }) => {
         status: 'Beklemede'
       };
 
-      await axios.post(`${API}/invoices`, invoiceData);
+      await axios.post(`${API}/api/invoices`, invoiceData);
       toast.success('Fatura oluşturuldu');
       setDialogOpen(false);
       resetForm();
@@ -116,7 +116,7 @@ const InvoiceManagement = ({ onLogout }) => {
 
   const handleStatusChange = async (invoiceId, newStatus) => {
     try {
-      await axios.put(`${API}/invoices/${invoiceId}/status?status=${newStatus}&payment_date=${new Date().toISOString().split('T')[0]}`);
+      await axios.put(`${API}/api/invoices/${invoiceId}/status?status=${newStatus}&payment_date=${new Date().toISOString().split('T')[0]}`);
       toast.success('Durum güncellendi');
       fetchData();
     } catch (error) {

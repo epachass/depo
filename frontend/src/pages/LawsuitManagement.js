@@ -39,7 +39,7 @@ const LawsuitManagement = ({ onLogout }) => {
 
   const fetchLawsuits = async () => {
     try {
-      const response = await axios.get(`${API}/lawsuits`);
+      const response = await axios.get(`${API}/api/lawsuits`);
       setLawsuits(response.data);
     } catch (error) {
       toast.error('Davalar yüklenirken hata oluştu');
@@ -54,11 +54,11 @@ const LawsuitManagement = ({ onLogout }) => {
       let lawsuitId;
       
       if (editingLawsuit) {
-        await axios.put(`${API}/lawsuits/${editingLawsuit.id}`, formData);
+        await axios.put(`${API}/api/lawsuits/${editingLawsuit.id}`, formData);
         lawsuitId = editingLawsuit.id;
         toast.success('Dava güncellendi');
       } else {
-        const response = await axios.post(`${API}/lawsuits`, formData);
+        const response = await axios.post(`${API}/api/lawsuits`, formData);
         lawsuitId = response.data.id;
         toast.success('Dava eklendi');
       }
@@ -69,7 +69,7 @@ const LawsuitManagement = ({ onLogout }) => {
           const fileFormData = new FormData();
           fileFormData.append('file', file);
           fileFormData.append('lawsuit_id', lawsuitId);
-          await axios.post(`${API}/upload`, fileFormData, {
+          await axios.post(`${API}/api/upload`, fileFormData, {
             headers: { 'Content-Type': 'multipart/form-data' }
           });
         }
@@ -87,7 +87,7 @@ const LawsuitManagement = ({ onLogout }) => {
   const handleDelete = async (id) => {
     if (window.confirm('Bu dava kaydını silmek istediğinize emin misiniz?')) {
       try {
-        await axios.delete(`${API}/lawsuits/${id}`);
+        await axios.delete(`${API}/api/lawsuits/${id}`);
         toast.success('Dava silindi');
         fetchLawsuits();
       } catch (error) {

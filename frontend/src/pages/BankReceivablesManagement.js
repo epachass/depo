@@ -66,7 +66,7 @@ const BankReceivablesManagement = ({ onLogout }) => {
 
   const fetchSummary = async () => {
     try {
-      const response = await axios.get(`${API}/bank-receivables/stats/summary`);
+      const response = await axios.get(`${API}/api/bank-receivables/stats/summary`);
       setSummary(response.data);
     } catch (error) {
       console.error('Summary fetch error:', error);
@@ -77,10 +77,10 @@ const BankReceivablesManagement = ({ onLogout }) => {
     e.preventDefault();
     try {
       if (editingReceivable) {
-        await axios.put(`${API}/bank-receivables/${editingReceivable.id}`, formData);
+        await axios.put(`${API}/api/bank-receivables/${editingReceivable.id}`, formData);
         toast.success('Alacak güncellendi');
       } else {
-        await axios.post(`${API}/bank-receivables`, formData);
+        await axios.post(`${API}/api/bank-receivables`, formData);
         toast.success('Alacak eklendi');
       }
       fetchReceivables();
@@ -95,7 +95,7 @@ const BankReceivablesManagement = ({ onLogout }) => {
   const handlePaymentSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post(`${API}/bank-receivables/${selectedReceivable.id}/payment`, paymentData);
+      await axios.post(`${API}/api/bank-receivables/${selectedReceivable.id}/payment`, paymentData);
       toast.success('Ödeme kaydedildi');
       setPaymentDialogOpen(false);
       fetchReceivables();
@@ -114,7 +114,7 @@ const BankReceivablesManagement = ({ onLogout }) => {
   const handleDelete = async (id) => {
     if (window.confirm('Bu alacak kaydını silmek istediğinize emin misiniz?')) {
       try {
-        await axios.delete(`${API}/bank-receivables/${id}`);
+        await axios.delete(`${API}/api/bank-receivables/${id}`);
         toast.success('Alacak silindi');
         fetchReceivables();
         fetchSummary();

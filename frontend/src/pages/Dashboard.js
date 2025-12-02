@@ -20,9 +20,9 @@ const Dashboard = ({ onLogout }) => {
   const fetchData = async () => {
     try {
       const [statsRes, incomesRes, expensesRes] = await Promise.all([
-        axios.get(`${API}/statistics`),
-        axios.get(`${API}/incomes`),
-        axios.get(`${API}/expenses`),
+        axios.get(`${API}/api/statistics`),
+        axios.get(`${API}/api/incomes`),
+        axios.get(`${API}/api/expenses`),
       ]);
 
       setStatistics(statsRes.data);

@@ -60,7 +60,7 @@ const InvoiceManagementPro = () => {
 
   const fetchInvoices = async () => {
     try {
-      const response = await axios.get(`${API}/invoices`);
+      const response = await axios.get(`${API}/api/invoices`);
       setInvoices(response.data);
     } catch (error) {
       console.error('Faturalar yüklenemedi:', error);
@@ -69,7 +69,7 @@ const InvoiceManagementPro = () => {
 
   const fetchCustomers = async () => {
     try {
-      const response = await axios.get(`${API}/customers`);
+      const response = await axios.get(`${API}/api/customers`);
       setCustomers(response.data);
     } catch (error) {
       console.error('Müşteriler yüklenemedi:', error);
@@ -78,7 +78,7 @@ const InvoiceManagementPro = () => {
 
   const fetchProducts = async () => {
     try {
-      const response = await axios.get(`${API}/products`);
+      const response = await axios.get(`${API}/api/products`);
       setProducts(response.data);
     } catch (error) {
       console.error('Ürünler yüklenemedi:', error);
@@ -193,7 +193,7 @@ const InvoiceManagementPro = () => {
     };
 
     try {
-      await axios.post(`${API}/invoices`, invoiceData);
+      await axios.post(`${API}/api/invoices`, invoiceData);
       alert('Belge oluşturuldu!');
       setShowForm(false);
       resetForm();

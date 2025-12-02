@@ -33,7 +33,7 @@ const BankAccountsManagement = ({ onLogout }) => {
 
   const fetchAccounts = async () => {
     try {
-      const response = await axios.get(`${API}/bank-accounts`);
+      const response = await axios.get(`${API}/api/bank-accounts`);
       setAccounts(response.data);
     } catch (error) {
       toast.error('Hesaplar yüklenirken hata oluştu');
@@ -46,10 +46,10 @@ const BankAccountsManagement = ({ onLogout }) => {
     e.preventDefault();
     try {
       if (editingAccount) {
-        await axios.put(`${API}/bank-accounts/${editingAccount.id}`, formData);
+        await axios.put(`${API}/api/bank-accounts/${editingAccount.id}`, formData);
         toast.success('Hesap güncellendi');
       } else {
-        await axios.post(`${API}/bank-accounts`, formData);
+        await axios.post(`${API}/api/bank-accounts`, formData);
         toast.success('Hesap eklendi');
       }
       fetchAccounts();
@@ -63,7 +63,7 @@ const BankAccountsManagement = ({ onLogout }) => {
   const handleDelete = async (id) => {
     if (window.confirm('Bu hesabı silmek istediğinize emin misiniz?')) {
       try {
-        await axios.delete(`${API}/bank-accounts/${id}`);
+        await axios.delete(`${API}/api/bank-accounts/${id}`);
         toast.success('Hesap silindi');
         fetchAccounts();
       } catch (error) {

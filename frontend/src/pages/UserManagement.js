@@ -48,7 +48,7 @@ const UserManagement = () => {
   const fetchUsers = async () => {
     try {
       const token = localStorage.getItem('token');
-      const response = await axios.get(`${API}/users`, {
+      const response = await axios.get(`${API}/api/users`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       setUsers(response.data);
@@ -111,7 +111,7 @@ const UserManagement = () => {
 
     try {
       const token = localStorage.getItem('token');
-      await axios.delete(`${API}/users/${userId}`, {
+      await axios.delete(`${API}/api/users/${userId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       alert('Kullanıcı silindi');

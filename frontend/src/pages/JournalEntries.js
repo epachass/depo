@@ -29,7 +29,7 @@ const JournalEntries = () => {
 
   const fetchEntries = async () => {
     try {
-      const response = await axios.get(`${API}/api/journal-entries?limit=50`);
+      const response = await axios.get(`${API}/api/api/journal-entries?limit=50`);
       setEntries(response.data);
     } catch (error) {
       console.error('Kayıtlar yüklenemedi:', error);
@@ -38,7 +38,7 @@ const JournalEntries = () => {
 
   const fetchAccounts = async () => {
     try {
-      const response = await axios.get(`${API}/api/accounts`);
+      const response = await axios.get(`${API}/api/api/accounts`);
       setAccounts(response.data);
     } catch (error) {
       console.error('Hesaplar yüklenemedi:', error);
@@ -85,7 +85,7 @@ const JournalEntries = () => {
 
     try {
       const token = localStorage.getItem('token');
-      await axios.post(`${API}/api/journal-entries`, formData, {
+      await axios.post(`${API}/api/api/journal-entries`, formData, {
         headers: { Authorization: `Bearer ${token}` }
       });
       alert('Yevmiye kaydı oluşturuldu!');

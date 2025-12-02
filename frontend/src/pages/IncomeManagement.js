@@ -32,7 +32,7 @@ const IncomeManagement = ({ onLogout }) => {
 
   const fetchIncomes = async () => {
     try {
-      const response = await axios.get(`${API}/incomes`);
+      const response = await axios.get(`${API}/api/incomes`);
       setIncomes(response.data);
     } catch (error) {
       toast.error('Gelirler yüklenirken hata oluştu');
@@ -45,10 +45,10 @@ const IncomeManagement = ({ onLogout }) => {
     e.preventDefault();
     try {
       if (editingIncome) {
-        await axios.put(`${API}/incomes/${editingIncome.id}`, formData);
+        await axios.put(`${API}/api/incomes/${editingIncome.id}`, formData);
         toast.success('Gelir güncellendi');
       } else {
-        await axios.post(`${API}/incomes`, formData);
+        await axios.post(`${API}/api/incomes`, formData);
         toast.success('Gelir eklendi');
       }
       fetchIncomes();
@@ -62,7 +62,7 @@ const IncomeManagement = ({ onLogout }) => {
   const handleDelete = async (id) => {
     if (window.confirm('Bu geliri silmek istediğinize emin misiniz?')) {
       try {
-        await axios.delete(`${API}/incomes/${id}`);
+        await axios.delete(`${API}/api/incomes/${id}`);
         toast.success('Gelir silindi');
         fetchIncomes();
       } catch (error) {

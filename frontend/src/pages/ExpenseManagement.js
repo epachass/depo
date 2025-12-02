@@ -32,7 +32,7 @@ const ExpenseManagement = ({ onLogout }) => {
 
   const fetchExpenses = async () => {
     try {
-      const response = await axios.get(`${API}/expenses`);
+      const response = await axios.get(`${API}/api/expenses`);
       setExpenses(response.data);
     } catch (error) {
       toast.error('Giderler yüklenirken hata oluştu');
@@ -45,10 +45,10 @@ const ExpenseManagement = ({ onLogout }) => {
     e.preventDefault();
     try {
       if (editingExpense) {
-        await axios.put(`${API}/expenses/${editingExpense.id}`, formData);
+        await axios.put(`${API}/api/expenses/${editingExpense.id}`, formData);
         toast.success('Gider güncellendi');
       } else {
-        await axios.post(`${API}/expenses`, formData);
+        await axios.post(`${API}/api/expenses`, formData);
         toast.success('Gider eklendi');
       }
       fetchExpenses();
@@ -62,7 +62,7 @@ const ExpenseManagement = ({ onLogout }) => {
   const handleDelete = async (id) => {
     if (window.confirm('Bu gideri silmek istediğinize emin misiniz?')) {
       try {
-        await axios.delete(`${API}/expenses/${id}`);
+        await axios.delete(`${API}/api/expenses/${id}`);
         toast.success('Gider silindi');
         fetchExpenses();
       } catch (error) {
