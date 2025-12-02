@@ -287,7 +287,9 @@ class User(BaseModel):
     email: str
     password_hash: str
     full_name: str
-    role: str  # "admin", "muhasebe", "saha"
+    tc_kimlik_no: str
+    telefon: str
+    role: str  # "admin", "muhasebe", "saha", "avukat", "on_muhasebe", "genel_sekreter"
     is_active: bool = True
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     created_by: Optional[str] = None
@@ -297,11 +299,15 @@ class UserCreate(BaseModel):
     email: str
     password: str
     full_name: str
+    tc_kimlik_no: str
+    telefon: str
     role: str
 
 class UserUpdate(BaseModel):
     full_name: Optional[str] = None
     email: Optional[str] = None
+    tc_kimlik_no: Optional[str] = None
+    telefon: Optional[str] = None
     role: Optional[str] = None
     is_active: Optional[bool] = None
 
