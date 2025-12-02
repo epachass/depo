@@ -178,12 +178,19 @@ class Invoice(BaseModel):
     updated_at: Optional[str] = None
 
 class InvoiceCreate(BaseModel):
+    document_type: str = "Fatura"
     customer_id: str
     invoice_date: str
     due_date: str
-    items: List[InvoiceItem]
-    status: str = "Beklemede"
+    payment_method: str = "Havale/EFT"
+    items: List[dict]
+    withholding_rate: float = 0
     notes: Optional[str] = None
+    transport_date: Optional[str] = None
+    transport_vehicle: Optional[str] = None
+    transport_driver: Optional[str] = None
+    transport_from: Optional[str] = None
+    transport_to: Optional[str] = None
 
 # Gelir (Income) - Eski sistem için uyumluluk
 class Income(BaseModel):
