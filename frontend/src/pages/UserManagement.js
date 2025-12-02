@@ -94,6 +94,8 @@ const UserManagement = () => {
         email: '',
         password: '',
         full_name: '',
+        tc_kimlik_no: '',
+        telefon: '',
         role: 'muhasebe'
       });
       fetchUsers();
