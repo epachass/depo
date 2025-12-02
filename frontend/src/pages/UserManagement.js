@@ -248,13 +248,19 @@ const UserManagement = () => {
                   className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
                   required
                 >
-                  <option value="muhasebe">Muhasebe</option>
-                  <option value="saha">Saha Personeli</option>
                   <option value="admin">Admin</option>
+                  <option value="muhasebe">Muhasebe</option>
+                  <option value="on_muhasebe">Ön Muhasebe Uzmanı</option>
+                  <option value="genel_sekreter">Genel Sekreter</option>
+                  <option value="avukat">Avukat</option>
+                  <option value="saha">Saha Personeli</option>
                 </select>
                 <p className="text-xs text-gray-500 mt-1">
-                  {formData.role === 'admin' && '• Tüm sayfalara ve işlemlere erişim'}
-                  {formData.role === 'muhasebe' && '• Finans, Faturalar, Raporlar erişimi'}
+                  {formData.role === 'admin' && '• Tüm sayfalara ve işlemlere tam erişim'}
+                  {formData.role === 'muhasebe' && '• Finans, Faturalar, Alacaklar, Borçlar - Tam Erişim'}
+                  {formData.role === 'on_muhasebe' && '• Gelir/Gider ekleme, Fatura oluşturma, Banka görüntüleme'}
+                  {formData.role === 'genel_sekreter' && '• Tüm sayfaları görüntüleme, Rapor indirme (Düzenleme yok)'}
+                  {formData.role === 'avukat' && '• Dashboard, Davalar (Tam Erişim), Fatura görüntüleme'}
                   {formData.role === 'saha' && '• Dashboard ve Fatura görüntüleme'}
                 </p>
               </div>
