@@ -58,6 +58,26 @@ const Layout = ({ children, onLogout }) => {
 
   const isActive = (path) => location.pathname === path;
 
+  // Group menu items by category
+  const menuGroups = [
+    {
+      title: 'Ana Modüller',
+      items: menuItems.filter(item => ['dashboard', 'accounting'].some(key => item.testId.includes(key)))
+    },
+    {
+      title: 'Finans Yönetimi',
+      items: menuItems.filter(item => ['invoices', 'incomes', 'expenses'].some(key => item.testId.includes(key)))
+    },
+    {
+      title: 'Banka İşlemleri',
+      items: menuItems.filter(item => ['bank', 'receivables', 'debts'].some(key => item.testId.includes(key)))
+    },
+    {
+      title: 'Hukuki & Yönetim',
+      items: menuItems.filter(item => ['lawsuits', 'users'].some(key => item.testId.includes(key)))
+    }
+  ];
+
   const handleExportExcel = async () => {
     try {
       const response = await axios.get(`${API}/export/excel`, {
