@@ -291,6 +291,8 @@ const UserManagement = () => {
               <TableRow>
                 <TableHead>Kullanıcı Adı</TableHead>
                 <TableHead>Ad Soyad</TableHead>
+                <TableHead>TC Kimlik No</TableHead>
+                <TableHead>Telefon</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Rol</TableHead>
                 <TableHead>Durum</TableHead>
@@ -303,6 +305,8 @@ const UserManagement = () => {
                 <TableRow key={user.id}>
                   <TableCell className="font-medium">{user.username}</TableCell>
                   <TableCell>{user.full_name}</TableCell>
+                  <TableCell className="text-gray-600">{user.tc_kimlik_no || '-'}</TableCell>
+                  <TableCell className="text-gray-600">{user.telefon || '-'}</TableCell>
                   <TableCell>{user.email}</TableCell>
                   <TableCell>
                     <span className={`px-2 py-1 rounded text-xs font-semibold ${roleColors[user.role]}`}>
