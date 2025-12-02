@@ -33,7 +33,7 @@ const ChartOfAccounts = () => {
 
   const fetchAccounts = async () => {
     try {
-      const response = await axios.get(`${API}/api/api/accounts`);
+      const response = await axios.get(`${API}/api/accounts`);
       setAccounts(response.data);
     } catch (error) {
       console.error('Hesaplar yüklenemedi:', error);
@@ -61,7 +61,7 @@ const ChartOfAccounts = () => {
     e.preventDefault();
     try {
       const token = localStorage.getItem('token');
-      await axios.post(`${API}/api/api/accounts`, formData, {
+      await axios.post(`${API}/api/accounts`, formData, {
         headers: { Authorization: `Bearer ${token}` }
       });
       alert('Hesap eklendi!');
