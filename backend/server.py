@@ -140,17 +140,42 @@ class Invoice(BaseModel):
     paid_amount: float = 0
     
     # Kalemler ve Hesaplamalar
-    items: List[InvoiceItem] = []
-    subtotal: float
-    vat_rate: float = 30.0  # %30 KDV
-    vat_amount: float
-    total_amount: float
-    status: str  # "Ödendi", "Beklemede", "İptal", "Gecikmiş"
-    payment_date: Optional[str] = None
+    items: List[dict] = []  # InvoiceItem listesi
+    
+    # Mali Hesaplamalar
+    subtotal_before_discount: float = 0  # İskonto öncesi ara toplam
+    total_discount: float = 0  # Toplam iskonto
+    subtotal_before_vat: float = 0  # KDV öncesi ara toplam
+    
+    # KDV Detayları (çoklu KDV oranı desteği)
+    vat_breakdown: List[dict] = []  # [{"rate": 18, "base": 1000, "amount": 180}, ...]
+    total_vat: float = 0  # Toplam KDV
+    
+    # Tevkifat/Stopaj
+    withholding_rate: float = 0  # Tevkifat oranı %
+    total_withholding: float = 0  # Toplam tevkifat
+    
+    # Nihai Toplam
+    grand_total: float = 0  # Genel toplam (KDV dahil)
+    payable_total: float = 0  # Ödenecek tutar (tevkifat düşüldükten sonra)
+    
+    # Durum ve Notlar
+    status: str = "Taslak"  # "Taslak", "Onaylandı", "İptal"
+    approval_status: str = "Beklemede"  # "Beklemede", "Onaylandı", "Reddedildi"
     notes: Optional[str] = None
-    # Muhasebe entegrasyonu
-    accounting_entry: dict = {}  # {"102_Bankalar": amount, "600_YurticiSatislar": amount}
+    internal_notes: Optional[str] = None  # İç notlar
+    
+    # Taşıma Bilgileri (Taşıma Fişi için)
+    transport_date: Optional[str] = None
+    transport_vehicle: Optional[str] = None  # Araç plakası
+    transport_driver: Optional[str] = None  # Sürücü
+    transport_from: Optional[str] = None  # Nereden
+    transport_to: Optional[str] = None  # Nereye
+    
+    # Sistem Bilgileri
+    created_by: Optional[str] = None
     created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    updated_at: Optional[str] = None
 
 class InvoiceCreate(BaseModel):
     customer_id: str
