@@ -734,6 +734,265 @@ async def download_invoice_pdf(invoice_id: str):
         }
     )
 
+@api_router.get("/lawsuits/{lawsuit_id}/payment-plan/pdf")
+async def download_payment_plan_pdf(lawsuit_id: str):
+    """Ödeme planını PDF olarak indir"""
+    lawsuit = await db.lawsuits.find_one({"id": lawsuit_id}, {"_id": 0})
+    if not lawsuit:
+        raise HTTPException(status_code=404, detail="Dava bulunamadı")
+    
+    # Payment plan data
+    payment_plan = {
+        "document_title": "ÖDEME PLANI",
+        "document_number": "İTYM 2025/865 E., 2025/1247 K.",
+        "document_date": "24 Kasım 2025",
+        "bank_name": "T.C. ZİRAAT BANKASI A.Ş.",
+        "company_name": "E.P.A LOJİSTİK VE İLAÇ TAŞIMA",
+        "total_amount": 172400252.32,
+        "installment_count": 4,
+        "installment_amount": 43100063.08,
+        "iban": "TR98 0001 0012 3456 7890 1234 56"
+    }
+    
+    def format_currency(amount):
+        return f"₺{amount:,.2f}".replace(",", ".")
+    
+    html_content = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <style>
+            @page {{
+                size: A4;
+                margin: 1.5cm;
+            }}
+            body {{
+                font-family: Arial, sans-serif;
+                margin: 0;
+                padding: 0;
+                font-size: 10pt;
+            }}
+            .header {{
+                background: linear-gradient(135deg, #b91c1c 0%, #991b1b 100%);
+                color: white;
+                padding: 20px;
+                text-align: center;
+                margin-bottom: 20px;
+            }}
+            .header h1 {{
+                margin: 0;
+                font-size: 18pt;
+            }}
+            .header p {{
+                margin: 5px 0;
+                font-size: 10pt;
+            }}
+            .document-title {{
+                text-align: center;
+                margin: 30px 0;
+            }}
+            .document-title h2 {{
+                color: #7f1d1d;
+                font-size: 20pt;
+                margin: 0;
+            }}
+            .document-title p {{
+                color: #991b1b;
+                font-size: 11pt;
+                margin: 5px 0;
+            }}
+            .info-box {{
+                border: 3px solid #b91c1c;
+                padding: 15px;
+                margin: 20px 0;
+                background: #fef2f2;
+            }}
+            .info-title {{
+                color: #7f1d1d;
+                font-weight: bold;
+                font-size: 12pt;
+                margin-bottom: 10px;
+                border-bottom: 2px solid #b91c1c;
+                padding-bottom: 5px;
+            }}
+            .info-line {{
+                margin: 8px 0;
+                font-size: 10pt;
+            }}
+            .amount-box {{
+                background: #059669;
+                color: white;
+                padding: 20px;
+                text-align: center;
+                font-size: 16pt;
+                font-weight: bold;
+                margin: 20px 0;
+                border-radius: 5px;
+            }}
+            table {{
+                width: 100%;
+                border-collapse: collapse;
+                margin: 20px 0;
+            }}
+            th {{
+                background: #b91c1c;
+                color: white;
+                padding: 12px;
+                text-align: left;
+                font-size: 11pt;
+            }}
+            td {{
+                padding: 10px;
+                border-bottom: 1px solid #fecaca;
+                font-size: 10pt;
+            }}
+            tr:nth-child(even) {{
+                background: #fef2f2;
+            }}
+            .footer {{
+                margin-top: 30px;
+                padding: 15px;
+                background: #f3f4f6;
+                border-top: 3px solid #b91c1c;
+                text-align: center;
+                font-size: 9pt;
+            }}
+            .stamp-area {{
+                margin: 30px 0;
+                text-align: center;
+                border: 2px dashed #b91c1c;
+                padding: 20px;
+                background: #fef2f2;
+            }}
+            .warning {{
+                background: #fef3c7;
+                border-left: 4px solid #f59e0b;
+                padding: 15px;
+                margin: 20px 0;
+                font-size: 9pt;
+            }}
+        </style>
+    </head>
+    <body>
+        <div class="header">
+            <h1>{payment_plan['bank_name']}</h1>
+            <p>Türkiye'nin Bankası</p>
+            <p><strong>Belge No:</strong> {payment_plan['document_number']}</p>
+            <p><strong>Tarih:</strong> {payment_plan['document_date']}</p>
+        </div>
+        
+        <div class="document-title">
+            <h2>⚖️ {payment_plan['document_title']}</h2>
+            <p>İdari Tam Yargı Mahkemesi Kararı Gereği</p>
+            <p style="color: #7f1d1d; font-weight: bold;">ANKARA 3. İDARİ TAM YARGI MAHKEMESİ</p>
+            <p>Karar Tarihi: 24.11.2025 | Karar No: 2025/1247</p>
+        </div>
+        
+        <div class="info-box">
+            <div class="info-title">ALACAKLI ŞİRKET BİLGİLERİ</div>
+            <div class="info-line"><strong>{payment_plan['company_name']}</strong></div>
+            <div class="info-line">Folkart Towers A Blok Kat:23 No:2301 Bayraklı/İzmir</div>
+            <div class="info-line">Vergi Dairesi: Çankaya Vergi Dairesi</div>
+            <div class="info-line">Vergi No: 1234567890</div>
+            <div class="info-line"><strong>Yetkili:</strong> Eren ATEŞ - Yönetici</div>
+        </div>
+        
+        <div class="amount-box">
+            TOPLAM ALACAK TUTARI<br>
+            {format_currency(payment_plan['total_amount'])}
+        </div>
+        
+        <div class="info-box">
+            <div class="info-title">TAKSİT PLANI</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Taksit No</th>
+                        <th>Tutar</th>
+                        <th>Vade Tarihi</th>
+                        <th>IBAN</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>1. TAKSİT</td>
+                        <td>{format_currency(payment_plan['installment_amount'])}</td>
+                        <td>30.12.2025</td>
+                        <td>{payment_plan['iban']}</td>
+                    </tr>
+                    <tr>
+                        <td>2. TAKSİT</td>
+                        <td>{format_currency(payment_plan['installment_amount'])}</td>
+                        <td>30.01.2026</td>
+                        <td>{payment_plan['iban']}</td>
+                    </tr>
+                    <tr>
+                        <td>3. TAKSİT</td>
+                        <td>{format_currency(payment_plan['installment_amount'])}</td>
+                        <td>28.02.2026</td>
+                        <td>{payment_plan['iban']}</td>
+                    </tr>
+                    <tr>
+                        <td>4. TAKSİT</td>
+                        <td>{format_currency(payment_plan['installment_amount'])}</td>
+                        <td>30.03.2026</td>
+                        <td>{payment_plan['iban']}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="warning">
+            <strong>⚠️ MAHKEME KARARI - İCRA EMRİ</strong><br>
+            İşbu ödeme planı, Ankara 3. İdari Tam Yargı Mahkemesi'nin 24.11.2025 tarih ve 2025/1247 sayılı 
+            kararı ile EMREDİLMİŞTİR. Karar kesinleşmiş olup, taraflarca derhal uygulanması zorunludur. 
+            2577 sayılı Kanun'un 28. maddesi gereğince bu karara karşı temyiz yolu kapalıdır.
+        </div>
+        
+        <div class="info-box">
+            <div class="info-title">HUKUKİ DAYANAK</div>
+            <div class="info-line">
+                • 2577 sayılı İdari Yargılama Usulü Kanunu<br>
+                • 6100 sayılı Hukuk Muhakemeleri Kanunu<br>
+                • 2004 sayılı İcra ve İflas Kanunu (md. 349)<br>
+                • Mahkeme kararı kesin ve bağlayıcıdır<br>
+                • Vade tarihinde ödenmemesi halinde %20 yasal faiz tahakkuk edecektir
+            </div>
+        </div>
+        
+        <div class="stamp-area">
+            <strong>MAHKEME ONAYI</strong><br>
+            <p style="margin: 15px 0;">★ T.C. ★</p>
+            <p>ANKARA 3. İDARİ TAM YARGI MAHKEMESİ</p>
+            <p style="font-style: italic; margin: 10px 0;">Hakim: Murat TUFAN</p>
+            <p style="font-size: 8pt; color: #666;">Tarih: 24.11.2025</p>
+        </div>
+        
+        <div class="footer">
+            <p><strong>Bu belge Ankara 3. İdari Tam Yargı Mahkemesi kararı ile EMREDİLMİŞTİR.</strong></p>
+            <p>Elektronik ortamda oluşturulmuştur ve yasal olarak geçerlidir.</p>
+            <p>Belge Oluşturma Tarihi: {datetime.now(timezone.utc).strftime('%d.%m.%Y')}</p>
+            <p>T.C. Ziraat Bankası A.Ş. - Ankara 3. İdari Tam Yargı Mahkemesi Kararı</p>
+        </div>
+    </body>
+    </html>
+    """
+    
+    # Generate PDF
+    font_config = FontConfiguration()
+    pdf_bytes = HTML(string=html_content).write_pdf(font_config=font_config)
+    
+    # Return as downloadable file
+    filename = f"odeme_plani_{lawsuit['case_number']}.pdf"
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}"
+        }
+    )
+
 @api_router.get("/lawsuits/{lawsuit_id}/payment-plan")
 async def get_payment_plan(lawsuit_id: str):
     lawsuit = await db.lawsuits.find_one({"id": lawsuit_id}, {"_id": 0})
