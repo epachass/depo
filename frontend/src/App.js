@@ -174,6 +174,66 @@ function App() {
               )
             }
           />
+          <Route
+            path="/accounting"
+            element={
+              isAuthenticated ? (
+                <Accounting onLogout={handleLogout} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
+            path="/accounting/chart-of-accounts"
+            element={
+              isAuthenticated ? (
+                <ChartOfAccounts onLogout={handleLogout} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
+            path="/accounting/journal-entries"
+            element={
+              isAuthenticated ? (
+                <JournalEntries onLogout={handleLogout} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
+            path="/accounting/trial-balance"
+            element={
+              isAuthenticated ? (
+                <AccountingReports onLogout={handleLogout} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
+            path="/accounting/balance-sheet"
+            element={
+              isAuthenticated ? (
+                <AccountingReports onLogout={handleLogout} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
+          <Route
+            path="/accounting/income-statement"
+            element={
+              isAuthenticated ? (
+                <AccountingReports onLogout={handleLogout} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </BrowserRouter>
