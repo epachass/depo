@@ -18,19 +18,27 @@ const UserManagement = () => {
     email: '',
     password: '',
     full_name: '',
+    tc_kimlik_no: '',
+    telefon: '',
     role: 'muhasebe'
   });
 
   const roleLabels = {
     admin: 'Admin',
     muhasebe: 'Muhasebe',
-    saha: 'Saha Personeli'
+    saha: 'Saha Personeli',
+    avukat: 'Avukat',
+    on_muhasebe: 'Ön Muhasebe Uzmanı',
+    genel_sekreter: 'Genel Sekreter'
   };
 
   const roleColors = {
     admin: 'bg-red-100 text-red-800',
     muhasebe: 'bg-blue-100 text-blue-800',
-    saha: 'bg-green-100 text-green-800'
+    saha: 'bg-green-100 text-green-800',
+    avukat: 'bg-purple-100 text-purple-800',
+    on_muhasebe: 'bg-cyan-100 text-cyan-800',
+    genel_sekreter: 'bg-amber-100 text-amber-800'
   };
 
   useEffect(() => {
