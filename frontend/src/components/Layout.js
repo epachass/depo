@@ -14,7 +14,8 @@ import {
   X,
   Pill,
   Download,
-  Users
+  Users,
+  Calculator
 } from 'lucide-react';
 import axios from 'axios';
 import { API } from '@/App';
