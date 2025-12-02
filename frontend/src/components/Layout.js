@@ -40,14 +40,14 @@ const Layout = ({ children, onLogout }) => {
   });
 
   const allMenuItems = [
-    { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', testId: 'menu-dashboard', roles: ['admin', 'muhasebe', 'saha'] },
-    { path: '/invoices', icon: FileText, label: 'Faturalar', testId: 'menu-invoices', roles: ['admin', 'muhasebe', 'saha'] },
-    { path: '/incomes', icon: TrendingUp, label: 'Gelirler', testId: 'menu-incomes', roles: ['admin', 'muhasebe'] },
-    { path: '/expenses', icon: TrendingDown, label: 'Giderler', testId: 'menu-expenses', roles: ['admin', 'muhasebe'] },
-    { path: '/bank-accounts', icon: Building2, label: 'Banka Hesapları', testId: 'menu-bank-accounts', roles: ['admin', 'muhasebe'] },
-    { path: '/bank-debts', icon: CreditCard, label: 'Banka Borçları', testId: 'menu-bank-debts', roles: ['admin', 'muhasebe'] },
-    { path: '/bank-receivables', icon: HandCoins, label: 'Banka Alacakları', testId: 'menu-bank-receivables', roles: ['admin', 'muhasebe'] },
-    { path: '/lawsuits', icon: FileText, label: 'Davalar', testId: 'menu-lawsuits', roles: ['admin', 'muhasebe'] },
+    { path: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', testId: 'menu-dashboard', roles: ['admin', 'muhasebe', 'on_muhasebe', 'genel_sekreter', 'avukat', 'saha'] },
+    { path: '/invoices', icon: FileText, label: 'Faturalar', testId: 'menu-invoices', roles: ['admin', 'muhasebe', 'on_muhasebe', 'genel_sekreter', 'avukat', 'saha'] },
+    { path: '/incomes', icon: TrendingUp, label: 'Gelirler', testId: 'menu-incomes', roles: ['admin', 'muhasebe', 'on_muhasebe', 'genel_sekreter'] },
+    { path: '/expenses', icon: TrendingDown, label: 'Giderler', testId: 'menu-expenses', roles: ['admin', 'muhasebe', 'on_muhasebe', 'genel_sekreter'] },
+    { path: '/bank-accounts', icon: Building2, label: 'Banka Hesapları', testId: 'menu-bank-accounts', roles: ['admin', 'muhasebe', 'on_muhasebe', 'genel_sekreter'] },
+    { path: '/bank-debts', icon: CreditCard, label: 'Banka Borçları', testId: 'menu-bank-debts', roles: ['admin', 'muhasebe', 'genel_sekreter'] },
+    { path: '/bank-receivables', icon: HandCoins, label: 'Banka Alacakları', testId: 'menu-bank-receivables', roles: ['admin', 'muhasebe', 'genel_sekreter'] },
+    { path: '/lawsuits', icon: FileText, label: 'Davalar', testId: 'menu-lawsuits', roles: ['admin', 'muhasebe', 'genel_sekreter', 'avukat'] },
     { path: '/users', icon: Users, label: 'Kullanıcılar', testId: 'menu-users', roles: ['admin'] },
   ];
 
