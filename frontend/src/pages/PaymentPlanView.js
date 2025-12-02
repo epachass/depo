@@ -61,11 +61,18 @@ const PaymentPlanView = () => {
   return (
     <div className="min-h-screen bg-gray-200 p-8">
       <div className="max-w-5xl mx-auto">
-        {/* Print Button */}
-        <div className="mb-4 no-print">
+        {/* Print and PDF Buttons */}
+        <div className="mb-4 no-print flex gap-3">
           <Button onClick={handlePrint} className="bg-red-700 hover:bg-red-800">
             <Printer className="w-4 h-4 mr-2" />
-            Yazdır / İndir
+            Yazdır
+          </Button>
+          <Button 
+            onClick={() => window.open(`${API}/lawsuits/${lawsuitId}/payment-plan/pdf`, '_blank')}
+            className="bg-orange-600 hover:bg-orange-700"
+          >
+            <Download className="w-4 h-4 mr-2" />
+            PDF İndir
           </Button>
         </div>
 
