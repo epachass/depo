@@ -311,6 +311,49 @@ class UserUpdate(BaseModel):
     role: Optional[str] = None
     is_active: Optional[bool] = None
 
+# ==================== ACCOUNTING MODELS ====================
+
+# Hesap Planı (Chart of Accounts)
+class Account(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    account_code: str  # 100, 101, 102, etc.
+    account_name: str
+    account_type: str  # "Varlıklar", "Yükümlülükler", "Özkaynak", "Gelirler", "Giderler"
+    parent_code: Optional[str] = None
+    level: int  # 1, 2, 3 (ana hesap, alt hesap, detay)
+    is_active: bool = True
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class AccountCreate(BaseModel):
+    account_code: str
+    account_name: str
+    account_type: str
+    parent_code: Optional[str] = None
+    level: int
+
+# Yevmiye Kaydı (Journal Entry)
+class JournalEntry(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    entry_number: str  # Otomatik sıralama
+    entry_date: str
+    description: str
+    reference_type: Optional[str] = None  # "invoice", "payment", "manual", etc.
+    reference_id: Optional[str] = None
+    lines: List[dict]  # [{"account_code": "100", "debit": 1000, "credit": 0}, ...]
+    total_debit: float
+    total_credit: float
+    created_by: str
+    created_at: str = Field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+
+class JournalEntryCreate(BaseModel):
+    entry_date: str
+    description: str
+    reference_type: Optional[str] = None
+    reference_id: Optional[str] = None
+    lines: List[dict]
+
 # ==================== AUTHENTICATION ====================
 
 @api_router.post("/auth/login", response_model=LoginResponse)
