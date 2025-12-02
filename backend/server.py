@@ -95,23 +95,51 @@ class ProductCreate(BaseModel):
     unit: str = "Kutu"
     description: Optional[str] = None
 
-# Fatura Kalemi (Invoice Item)
+# Fatura Kalemi (Invoice Item) - Gelişmiş
 class InvoiceItem(BaseModel):
     product_id: str
     product_name: str
     quantity: float
+    unit: str = "Adet"
     unit_price: float
-    subtotal: float
+    discount_rate: float = 0  # İskonto oranı %
+    discount_amount: float = 0  # İskonto tutarı
+    subtotal_before_vat: float  # KDV öncesi tutar
+    vat_rate: float  # KDV oranı %
+    vat_amount: float  # KDV tutarı
+    withholding_rate: float = 0  # Tevkifat oranı %
+    withholding_amount: float = 0  # Tevkifat tutarı
+    total: float  # Toplam tutar
 
-# Fatura (Invoice)
+# Fatura (Invoice) - Profesyonel E-Fatura Sistemi
 class Invoice(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    
+    # Belge Bilgileri
+    document_type: str  # "Fatura", "İrsaliye", "Makbuz", "Bilgi Fişi", "Taşıma Fişi"
     invoice_number: str
+    ettn: Optional[str] = None  # E-Fatura ETTN numarası
+    invoice_series: str = "A"  # Fatura serisi
+    invoice_date: str
+    issue_time: str = Field(default_factory=lambda: datetime.now(timezone.utc).strftime('%H:%M:%S'))
+    
+    # Müşteri Bilgileri
     customer_id: str
     customer_name: str
-    invoice_date: str
+    customer_tax_office: Optional[str] = None
+    customer_tax_number: Optional[str] = None
+    customer_address: Optional[str] = None
+    customer_city: Optional[str] = None
+    customer_country: str = "Türkiye"
+    
+    # Vade ve Ödeme
     due_date: str
+    payment_method: str = "Havale/EFT"  # "Nakit", "Kredi Kartı", "Havale/EFT", "Çek"
+    payment_status: str = "Beklemede"  # "Beklemede", "Ödendi", "Gecikmiş", "Kısmi Ödendi"
+    paid_amount: float = 0
+    
+    # Kalemler ve Hesaplamalar
     items: List[InvoiceItem] = []
     subtotal: float
     vat_rate: float = 30.0  # %30 KDV
