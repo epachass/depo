@@ -1470,6 +1470,28 @@ async def upload_file(file: UploadFile = File(...), lawsuit_id: str = Form(...))
 
 # ==================== SEED DATA ENDPOINT ====================
 
+@api_router.post("/seed/admin-user")
+async def seed_admin_user():
+    """İlk admin kullanıcısını oluştur"""
+    # Check if admin already exists
+    existing_admin = await db.users.find_one({"username": "epasoft"})
+    if existing_admin:
+        return {"message": "Admin kullanıcısı zaten mevcut"}
+    
+    # Create admin user
+    password_hash = bcrypt.hashpw("Asedasw312.".encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    admin_user = User(
+        username="epasoft",
+        email="eren.ates@epalojistik.com",
+        password_hash=password_hash,
+        full_name="Eren ATEŞ",
+        role="admin",
+        is_active=True
+    )
+    
+    await db.users.insert_one(admin_user.model_dump())
+    return {"message": "Admin kullanıcısı oluşturuldu", "username": "epasoft"}
+
 @api_router.post("/seed/initial-data")
 async def seed_initial_data():
     """Başlangıç verileri ekle: Müşteriler, Ürünler"""
