@@ -337,6 +337,138 @@ async def login(request: LoginRequest):
     
     return LoginResponse(token=token, username=user['username'])
 
+# JWT Token Helper
+def verify_token(token: str):
+    try:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        return payload
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token süresi dolmuş")
+    except jwt.InvalidTokenError:
+        raise HTTPException(status_code=401, detail="Geçersiz token")
+
+# Admin Only Decorator
+def verify_admin(authorization: str):
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Token gerekli")
+    token = authorization.split(" ")[1]
+    payload = verify_token(token)
+    if payload.get('role') != 'admin':
+        raise HTTPException(status_code=403, detail="Bu işlem için admin yetkisi gerekli")
+    return payload
+
+# ==================== USER MANAGEMENT (ADMIN ONLY) ====================
+
+@api_router.post("/users", response_model=User)
+async def create_user(user_data: UserCreate, authorization: str = ""):
+    """Yeni kullanıcı ekle (Sadece Admin)"""
+    admin_payload = verify_admin(authorization)
+    
+    # Check if username or email already exists
+    existing = await db.users.find_one({
+        "$or": [
+            {"username": user_data.username},
+            {"email": user_data.email}
+        ]
+    })
+    if existing:
+        raise HTTPException(status_code=400, detail="Kullanıcı adı veya email zaten kullanılıyor")
+    
+    # Validate role
+    if user_data.role not in ['admin', 'muhasebe', 'saha']:
+        raise HTTPException(status_code=400, detail="Geçersiz rol. Rol: admin, muhasebe veya saha olmalı")
+    
+    # Hash password
+    password_hash = bcrypt.hashpw(user_data.password.encode('utf-8'), bcrypt.gensalt()).decode('utf-8')
+    
+    # Create user
+    user = User(
+        username=user_data.username,
+        email=user_data.email,
+        password_hash=password_hash,
+        full_name=user_data.full_name,
+        role=user_data.role,
+        created_by=admin_payload['username']
+    )
+    
+    await db.users.insert_one(user.model_dump())
+    
+    # Don't return password hash
+    user_dict = user.model_dump()
+    user_dict.pop('password_hash', None)
+    return User(**user_dict)
+
+@api_router.get("/users")
+async def get_users(authorization: str = ""):
+    """Tüm kullanıcıları listele (Sadece Admin)"""
+    verify_admin(authorization)
+    
+    users = await db.users.find({}, {"_id": 0, "password_hash": 0}).to_list(1000)
+    return users
+
+@api_router.get("/users/{user_id}")
+async def get_user(user_id: str, authorization: str = ""):
+    """Kullanıcı detayı (Sadece Admin)"""
+    verify_admin(authorization)
+    
+    user = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="Kullanıcı bulunamadı")
+    return user
+
+@api_router.put("/users/{user_id}")
+async def update_user(user_id: str, user_update: UserUpdate, authorization: str = ""):
+    """Kullanıcı güncelle (Sadece Admin)"""
+    verify_admin(authorization)
+    
+    update_data = {k: v for k, v in user_update.model_dump().items() if v is not None}
+    
+    if not update_data:
+        raise HTTPException(status_code=400, detail="Güncellenecek veri yok")
+    
+    result = await db.users.find_one_and_update(
+        {"id": user_id},
+        {"$set": update_data},
+        return_document=True
+    )
+    
+    if not result:
+        raise HTTPException(status_code=404, detail="Kullanıcı bulunamadı")
+    
+    result.pop('password_hash', None)
+    result.pop('_id', None)
+    return result
+
+@api_router.delete("/users/{user_id}")
+async def delete_user(user_id: str, authorization: str = ""):
+    """Kullanıcı sil (Sadece Admin)"""
+    admin_payload = verify_admin(authorization)
+    
+    # Prevent deleting self
+    if user_id == admin_payload.get('user_id'):
+        raise HTTPException(status_code=400, detail="Kendi hesabınızı silemezsiniz")
+    
+    result = await db.users.delete_one({"id": user_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Kullanıcı bulunamadı")
+    
+    return {"message": "Kullanıcı silindi"}
+
+@api_router.get("/auth/me")
+async def get_current_user(authorization: str = ""):
+    """Mevcut kullanıcı bilgisi"""
+    if not authorization or not authorization.startswith("Bearer "):
+        raise HTTPException(status_code=401, detail="Token gerekli")
+    
+    token = authorization.split(" ")[1]
+    payload = verify_token(token)
+    
+    user = await db.users.find_one({"id": payload['user_id']}, {"_id": 0, "password_hash": 0})
+    if not user:
+        raise HTTPException(status_code=404, detail="Kullanıcı bulunamadı")
+    
+    return user
+
 # ==================== CUSTOMER ENDPOINTS ====================
 
 @api_router.post("/customers", response_model=Customer)
