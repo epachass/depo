@@ -193,6 +193,30 @@ const UserManagement = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
+                  <Label htmlFor="tc_kimlik_no">TC Kimlik No *</Label>
+                  <Input
+                    id="tc_kimlik_no"
+                    value={formData.tc_kimlik_no}
+                    onChange={(e) => setFormData({...formData, tc_kimlik_no: e.target.value})}
+                    required
+                    maxLength={11}
+                    placeholder="12345678901"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="telefon">Telefon *</Label>
+                  <Input
+                    id="telefon"
+                    value={formData.telefon}
+                    onChange={(e) => setFormData({...formData, telefon: e.target.value})}
+                    required
+                    placeholder="+90 532 123 45 67"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
                   <Label htmlFor="email">Email *</Label>
                   <Input
                     id="email"
