@@ -160,6 +160,16 @@ function App() {
             }
           />
           <Route path="/payment-plan" element={<PaymentPlanView />} />
+          <Route
+            path="/users"
+            element={
+              isAuthenticated ? (
+                <UserManagement onLogout={handleLogout} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            }
+          />
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
         </Routes>
       </BrowserRouter>
